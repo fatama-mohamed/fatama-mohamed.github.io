@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNEX | Fatama Ramadan — content creator and video editor</title>
-<meta name="description" content="I'm UNEX's content creator and video editor: the daily posts, the captions, the reels and the offer campaigns.">
+<meta name="description" content="I run UNEX's content and edit their reels: the daily posts, the Arabic captions and the offer videos.">
 <meta name="theme-color" content="#14100e">
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -16,48 +16,37 @@
   <p class="p-k">Content creator · Video editor / 02</p>
   <h1 class="p-h1">UNEX</h1>
   <p class="p-role">I run their content. <em>I edit their reels.</em></p>
-  <p class="p-lede">UNEX is streetwear and posts every day. The daily posts, the Arabic captions, the reels and the offer posts are my work: one look a day, three shots, the price where people can see it instead of buried in the caption.</p>
-  <ul class="duties">
-    <li>The daily post: which three shots, the order, the caption, the hashtags.</li>
-    <li>Reels cut from the brand's own footage, and the multi-buy offer posts.</li>
-  </ul>
-
-  <dl class="p-meta">
-    <div><dt>Client</dt><dd>UNEX</dd></div>
-    <div><dt>My role</dt><dd>Content creator, video editor</dd></div>
-    <div><dt>Scope</dt><dd>Daily posts, reels, offers</dd></div>
-    <div><dt>Year</dt><dd>2026</dd></div>
-  </dl>
+  <p class="p-lede">Streetwear, posting every day. The posts, the Arabic captions and the reels are mine, and the offers get cut too.</p>
 </header>
 
 <section class="wrap p-sec">
-  <span class="sub reveal">The format</span>
-  <h2 class="reveal">Same shape every day, never the same photo</h2>
-  <ul class="films reveal">
-    <li>
-      <span class="n">01</span>
-      <div><h3>One look a day</h3><p>Three photos per post: the full look, a close detail, and the back. Enough for the feed to read as a set without repeating yesterday.</p></div>
-    </li>
-    <li>
-      <span class="n">02</span>
-      <div><h3>Caption in the brand's voice</h3><p>Arabic captions, short, with the brand hashtags. No caption written twice.</p></div>
-    </li>
-    <li>
-      <span class="n">03</span>
-      <div><h3>Reels and offers</h3><p>Reels cut from the brand's own footage, and multi-buy offer posts with the price where it belongs: on the image, not buried in the caption.</p></div>
-    </li>
-  </ul>
-</section>
-
-<section class="wrap p-sec">
-  <span class="sub reveal">From the feed</span>
-  <h2 class="reveal">Light-blue denim, one of my daily sets</h2>
-  <div class="strip reveal">
-    <figure><img src="../img/unex-1.jpg" alt="Full look: light-blue denim hooded jacket, white tee, tan trousers, white sneakers" loading="lazy" width="780" height="1132"><figcaption>Full look.</figcaption></figure>
-    <figure><img src="../img/unex-2.jpg" alt="Close front: denim jacket with white drawstrings" loading="lazy" width="780" height="1072"><figcaption>The detail.</figcaption></figure>
-    <figure><img src="../img/unex-3.jpg" alt="Back: hood up on the denim jacket" loading="lazy" width="780" height="1127"><figcaption>The back.</figcaption></figure>
+  <span class="sub reveal">The reels</span>
+  <div class="reels reveal">
+    <figure class="vid">
+      <div class="vid-frame" data-video="../video/unex-daily-look.mp4">
+        <button class="vid-play" type="button" aria-label="Play: daily look reel"><i></i></button>
+      </div>
+      <figcaption><b>Daily look</b><span>One set, one reel, its own Arabic caption.</span></figcaption>
+    </figure>
+    <figure class="vid">
+      <div class="vid-frame" data-video="../video/unex-offer.mp4">
+        <button class="vid-play" type="button" aria-label="Play: offer reel"><i></i></button>
+      </div>
+      <figcaption><b>Offer</b><span>The multi-buy offer, price big enough to read on a phone.</span></figcaption>
+    </figure>
+    <figure class="vid">
+      <div class="vid-frame" data-video="../video/unex-close-up.mp4">
+        <button class="vid-play" type="button" aria-label="Play: close-up reel"><i></i></button>
+      </div>
+      <figcaption><b>Close up</b><span>Fabric, print, stitching, cut short.</span></figcaption>
+    </figure>
+    <figure class="vid">
+      <div class="vid-frame" data-video="../video/unex-cover.mp4">
+        <button class="vid-play" type="button" aria-label="Play: reel with cover and caption"><i></i></button>
+      </div>
+      <figcaption><b>Cover and caption</b><span>The frame it goes out on, and the words under it.</span></figcaption>
+    </figure>
   </div>
-  <p class="note">Three shots from one of the sets I posted. The reel files are on request.</p>
 </section>
 
 <div class="wrap">
@@ -78,6 +67,20 @@
   addEventListener('scroll',onScroll,{passive:true});onScroll();
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  document.querySelectorAll('.vid-frame').forEach(function(frame){
+    var btn=frame.querySelector('.vid-play');
+    if(!btn) return;
+    btn.addEventListener('click',function(){
+      var v=document.createElement('video');
+      v.controls=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
+      v.setAttribute('playsinline','');
+      v.src=frame.getAttribute('data-video');
+      v.addEventListener('error',function(){v.remove();});
+      frame.appendChild(v);
+      var p=v.play(); if(p&&p.catch)p.catch(function(){});
+      btn.remove();
+    });
+  });
 })();
 </script>
 </body>
