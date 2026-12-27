@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>planSee | Fatama Ramadan — content creator and video editor</title>
-<meta name="description" content="I'm planSee's content creator and video editor. Property and construction explainers, cut from the engineer's own footage.">
+<meta name="description" content="I'm planSee's content creator and video editor. Three of the films I cut for their page.">
 <meta name="theme-color" content="#14100e">
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -20,28 +20,33 @@
 </header>
 
 <section class="wrap p-sec">
-  <span class="sub reveal">The cuts</span>
+  <span class="sub reveal">Three of my cuts</span>
 
-  <figure class="vid reveal">
-    <div class="vid-frame" data-video="../video/plansee-taj-sultan.mp4">
-      <button class="vid-play" type="button" aria-label="Play: Taj Sultan, 153 m²"><i></i></button>
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FPlanSee.me%2Fvideos%2F2212646359288921&show_text=false&width=360&height=640">
+      <button class="vid-play" type="button" aria-label="Play: Design that holds up after the reveal"><i></i></button>
     </div>
-    <figcaption><b>Taj Sultan, 153 m²</b><span>Walkthrough of a finished unit, cut to the engineer's voice from the first frame, the area on screen.</span></figcaption>
+    <figcaption><b>Design that holds up after the reveal</b><span>A brand film on why a finished space has to keep working after the handover. 1:44.</span></figcaption>
+    <a class="src" href="https://www.facebook.com/PlanSee.me/videos/2212646359288921" target="_blank" rel="noopener">See it live on planSee's page →</a>
   </figure>
 
-  <figure class="vid reveal">
-    <div class="vid-frame" data-video="../video/plansee-1200-changes.mp4">
-      <button class="vid-play" type="button" aria-label="Play: 1200 m², the client's changes"><i></i></button>
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FPlanSee.me%2Fvideos%2F29428968133392398&show_text=false&width=360&height=640">
+      <button class="vid-play" type="button" aria-label="Play: Beautiful design is not the same as execution"><i></i></button>
     </div>
-    <figcaption><b>1200 m², the client's changes</b><span>What moved on site, one figure on screen at a time: the toilet into the reception, the door opening, the staircase.</span></figcaption>
+    <figcaption><b>Beautiful design is not the same as execution</b><span>Design catches the eye; what the client lives in is the execution. 1:22.</span></figcaption>
+    <a class="src" href="https://www.facebook.com/PlanSee.me/videos/29428968133392398" target="_blank" rel="noopener">See it live on planSee's page →</a>
   </figure>
 
-  <figure class="vid reveal">
-    <div class="vid-frame" data-video="../video/plansee-1800-pipe.mp4">
-      <button class="vid-play" type="button" aria-label="Play: 1800 m of insulated pipe"><i></i></button>
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FPlanSee.me%2Fvideos%2F1138423385583689&show_text=false&width=360&height=640">
+      <button class="vid-play" type="button" aria-label="Play: What value means in a finishing budget"><i></i></button>
     </div>
-    <figcaption><b>1800 m of insulated pipe</b><span>The pipe run and the return line explained at pace, so the facts land without subtitles.</span></figcaption>
+    <figcaption><b>What value means in a finishing budget</b><span>The argument that value is decisions and materials, not the lowest number. 1:19.</span></figcaption>
+    <a class="src" href="https://www.facebook.com/PlanSee.me/videos/1138423385583689" target="_blank" rel="noopener">See it live on planSee's page →</a>
   </figure>
+
+  <p class="reveal"><a class="allv" href="https://www.facebook.com/PlanSee.me/videos" target="_blank" rel="noopener">The rest of planSee's videos →</a></p>
 </section>
 
 <div class="wrap">
@@ -66,13 +71,13 @@
     var btn=frame.querySelector('.vid-play');
     if(!btn) return;
     btn.addEventListener('click',function(){
-      var v=document.createElement('video');
-      v.controls=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
-      v.setAttribute('playsinline','');
-      v.src=frame.getAttribute('data-video');
-      v.addEventListener('error',function(){v.remove();});
-      frame.appendChild(v);
-      var p=v.play(); if(p&&p.catch)p.catch(function(){});
+      var f=document.createElement('iframe');
+      f.src=frame.getAttribute('data-embed');
+      f.setAttribute('allowfullscreen','');
+      f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share');
+      f.setAttribute('scrolling','no');
+      f.setAttribute('title','planSee video');
+      frame.appendChild(f);
       btn.remove();
     });
   });
