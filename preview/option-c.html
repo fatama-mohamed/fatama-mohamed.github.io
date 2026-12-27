@@ -222,6 +222,13 @@
       s.style.backgroundSize=W+'px 100%';
       s.style.backgroundPosition=(box.left-r.left)+'px 0';
     });
+    var words=h.querySelectorAll('.w');
+    if(words.length){
+      var last=words[words.length-1];
+      last.style.backgroundImage='none';
+      last.style.webkitTextFillColor='#3f4c32';
+      last.style.color='#3f4c32';
+    }
   });
 })();
 </script>
