@@ -242,3 +242,10 @@ body.proj-page .nav-links a:hover,body.proj-page .nav-links a.on{border-color:#f
 @media(max-width:520px){.nav-links a.m-hide{display:none}}
 
 .sec,.dark,.contact{scroll-margin-top:64px}
+
+/* project opening: role first */
+.p-role{font-family:"Aime",Georgia,serif;font-weight:800;font-size:clamp(21px,5.6vw,30px);line-height:1.16;letter-spacing:-.015em;margin:0 0 12px;max-width:22ch;color:#f6f1ea}
+.p-role em{font-style:normal;color:var(--acc,#e8a83a)}
+.duties{list-style:none;padding:0;margin:16px 0 4px;display:grid;gap:9px}
+.duties li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.5;color:#c9beb5}
+.duties li:before{content:"";position:absolute;left:0;top:.58em;width:7px;height:7px;border-radius:50%;background:var(--acc,#e8a83a)}
