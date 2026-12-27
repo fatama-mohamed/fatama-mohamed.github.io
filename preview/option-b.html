@@ -6,7 +6,7 @@
 <title>Fatama Ramadan — option B</title>
 <meta name="description" content="Video editing, websites and social pages for small businesses. Reels, explainers and product films, cut and finished by Fatama Ramadan.">
 <meta name="theme-color" content="#fbf8f4">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <style>
 .hero-b{position:relative;padding:0 0 30px;overflow:hidden}
 .hero-b .shot{position:absolute;top:0;right:0;width:80%;max-width:420px;z-index:0}
@@ -211,6 +211,17 @@
     });
   },{rootMargin:'-45% 0px -50% 0px'});
   secs.forEach(function(s){io2.observe(s)});
+
+  /* continuous gradient across the hook, word by word */
+  document.querySelectorAll('.hook').forEach(function(h){
+    var box=h.getBoundingClientRect(), W=box.width;
+    h.querySelectorAll('.w').forEach(function(s){
+      var r=s.getBoundingClientRect();
+      s.style.backgroundImage='linear-gradient(94deg,#7b2ff7 0%,#a5219c 26%,#e6007e 48%,#1f5bff 74%,#3f4c32 100%)';
+      s.style.backgroundSize=W+'px 100%';
+      s.style.backgroundPosition=(box.left-r.left)+'px 0';
+    });
+  });
 })();
 </script>
 </body>
