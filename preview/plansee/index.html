@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>planSee | Fatama Ramadan — content creator and video editor</title>
-<meta name="description" content="I'm planSee's content creator and video editor: property and construction explainers cut from the engineer's own footage, plus the social design around them.">
+<meta name="description" content="I'm planSee's content creator and video editor. Property and construction explainers, cut from the engineer's own footage.">
 <meta name="theme-color" content="#14100e">
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -16,62 +16,32 @@
   <p class="p-k">Content creator · Video editor / 01</p>
   <h1 class="p-h1">planSee</h1>
   <p class="p-role">I'm their content creator. <em>I'm the one who edits their videos.</em></p>
-  <p class="p-lede">planSee explains property and construction. I take the engineer's raw footage and cut it into films that hold attention and keep the facts straight: the pacing, the sound, the figure on screen, the logo at the end. The social design around the films is mine too.</p>
-  <ul class="duties">
-    <li>Cutting the films: the hook in the first second, the engineer's own voice, one fact on screen at a time.</li>
-    <li>The posts that carry them, so the feed and the films read as one brand.</li>
-  </ul>
-
-  <dl class="p-meta">
-    <div><dt>Client</dt><dd>planSee</dd></div>
-    <div><dt>My role</dt><dd>Content creator, video editor</dd></div>
-    <div><dt>Scope</dt><dd>3 films, social design</dd></div>
-    <div><dt>Year</dt><dd>2026</dd></div>
-  </dl>
+  <p class="p-lede">Property and construction explainers. I take the engineer's footage and cut it into films that keep the facts straight: the pacing, the sound, the figure on screen, the logo at the end.</p>
 </header>
 
-<section class="wrap p-sec reveal">
-  <span class="sub">The films</span>
-  <h2>Three cuts, one voice</h2>
-  <ul class="films">
-    <li>
-      <span class="n">01</span>
-      <div><h3>Taj Sultan, 153 m²</h3><p>Walkthrough of a finished unit with the engineer presenting. Cut to his voice from the first frame, the area figure on screen, the brand at the end.</p></div>
-    </li>
-    <li>
-      <span class="n">02</span>
-      <div><h3>1200 m², the client's changes</h3><p>An explainer of what changed on site: the toilet moved into the reception, the door opening shifted, the staircase flipped. One figure on screen, nothing else moving.</p></div>
-    </li>
-    <li>
-      <span class="n">03</span>
-      <div><h3>1800 m of insulated pipe</h3><p>A presenter explains the pipe run and the return line. The pace stays up so the facts land without subtitles.</p></div>
-    </li>
-  </ul>
-  <p class="note">No video stills here. The cuts are on request, and so is a link to the finished files.</p>
-</section>
-
 <section class="wrap p-sec">
-  <span class="sub reveal">Social design</span>
-  <h2 class="reveal">The posts I made for them</h2>
-  <p class="p-lede reveal" style="margin-bottom:16px">Every still below is a planSee post I designed. They sit next to the films so the brand looks the same in both.</p>
-  <div class="gal">
-    <figure class="wide reveal" style="--i:0">
-      <img src="../img/ps-hero.jpg" alt="planSee logo split across a bare concrete wall and a finished white wall" loading="lazy" width="1400" height="875">
-      <figcaption>The logo across a bare wall and a finished one.</figcaption>
-    </figure>
-    <figure class="reveal" style="--i:1">
-      <img src="../img/ps-post.jpg" alt="Raw brick room with white outline furniture drawn over it" loading="lazy" width="820" height="1025">
-      <figcaption>Outline furniture drawn into a raw room, so the plan reads before the build.</figcaption>
-    </figure>
-    <figure class="reveal" style="--i:2">
-      <img src="../img/ps-cutaway.jpg" alt="Wall cutaway labelled layer by layer: paint, plaster, services, brick" loading="lazy" width="900" height="1125">
-      <figcaption>A wall cut open and labelled: paint, plaster, services, brick.</figcaption>
-    </figure>
-    <figure class="wide reveal" style="--i:3">
-      <img src="../img/ps-roller.jpg" alt="Half-painted wall with a paint roller still in the room" loading="lazy" width="820" height="1025">
-      <figcaption>Half-painted, roller still in the room.</figcaption>
-    </figure>
-  </div>
+  <span class="sub reveal">The cuts</span>
+
+  <figure class="vid reveal">
+    <div class="vid-frame" data-video="../video/plansee-taj-sultan.mp4">
+      <button class="vid-play" type="button" aria-label="Play: Taj Sultan, 153 m²"><i></i></button>
+    </div>
+    <figcaption><b>Taj Sultan, 153 m²</b><span>Walkthrough of a finished unit, cut to the engineer's voice from the first frame, the area on screen.</span></figcaption>
+  </figure>
+
+  <figure class="vid reveal">
+    <div class="vid-frame" data-video="../video/plansee-1200-changes.mp4">
+      <button class="vid-play" type="button" aria-label="Play: 1200 m², the client's changes"><i></i></button>
+    </div>
+    <figcaption><b>1200 m², the client's changes</b><span>What moved on site, one figure on screen at a time: the toilet into the reception, the door opening, the staircase.</span></figcaption>
+  </figure>
+
+  <figure class="vid reveal">
+    <div class="vid-frame" data-video="../video/plansee-1800-pipe.mp4">
+      <button class="vid-play" type="button" aria-label="Play: 1800 m of insulated pipe"><i></i></button>
+    </div>
+    <figcaption><b>1800 m of insulated pipe</b><span>The pipe run and the return line explained at pace, so the facts land without subtitles.</span></figcaption>
+  </figure>
 </section>
 
 <div class="wrap">
@@ -92,6 +62,20 @@
   addEventListener('scroll',onScroll,{passive:true});onScroll();
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  document.querySelectorAll('.vid-frame').forEach(function(frame){
+    var btn=frame.querySelector('.vid-play');
+    if(!btn) return;
+    btn.addEventListener('click',function(){
+      var v=document.createElement('video');
+      v.controls=true;v.playsInline=true;v.autoplay=true;v.preload='auto';
+      v.setAttribute('playsinline','');
+      v.src=frame.getAttribute('data-video');
+      v.addEventListener('error',function(){v.remove();});
+      frame.appendChild(v);
+      var p=v.play(); if(p&&p.catch)p.catch(function(){});
+      btn.remove();
+    });
+  });
 })();
 </script>
 </body>
