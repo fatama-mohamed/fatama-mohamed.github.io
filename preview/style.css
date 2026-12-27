@@ -269,3 +269,11 @@ body.proj-page .nav-links a:hover,body.proj-page .nav-links a.on{border-color:#f
 .reels figcaption b{font-size:14.5px}
 .reels figcaption span{font-size:13px}
 @media(min-width:700px){.reels{grid-template-columns:repeat(4,1fr)}}
+
+/* embedded reels: click to load, nothing heavy until tapped */
+.reel{max-width:360px;margin:0 auto 30px}
+.reel .vid-frame{--ar:9/16}
+.reel .vid-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reel .src{display:inline-block;margin-top:9px;font-size:12.5px;letter-spacing:.02em;color:#9c9088;text-decoration:none;border-bottom:1px solid rgba(156,144,136,.4)}
+.reel .src:hover{color:#f6f1ea;border-color:currentColor}
+.allv{display:inline-block;margin-top:6px;font-size:14px;color:var(--acc,#e8a83a);text-decoration:none;border-bottom:1px solid rgba(232,168,58,.45);padding-bottom:1px}
