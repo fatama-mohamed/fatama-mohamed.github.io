@@ -19,7 +19,8 @@
 .hero-e .scrib{position:absolute;left:-22%;top:40%;width:46%;max-width:130px;height:auto;z-index:1;overflow:visible;opacity:.55}
 .hero-e .scrib path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke:url(#cg)}
 .hero-e .hero-copy{margin-top:22px}
-.hero-e .ename{font-family:"Marker",cursive;font-weight:400;font-size:clamp(38px,12.4vw,60px);line-height:.94;letter-spacing:-.01em;margin:0;display:inline-block;transform:rotate(-1.8deg);transform-origin:left center;background:linear-gradient(100deg,#7b2ff7 0%,#e6007e 42%,#1f5bff 88%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero-e .ename{font-family:"Marker",cursive;font-weight:400;font-size:clamp(38px,12.4vw,60px);line-height:.94;letter-spacing:-.01em;margin:0;display:inline-block;transform:rotate(-1.8deg);transform-origin:left center;color:transparent}
+.hero-e .ename .nw{display:inline-block;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .hero-e .erole{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .hero-e .esvc{margin:10px 0 0;font-size:13px;letter-spacing:.03em;color:var(--ink-soft);opacity:.85}
 .intro-block{padding:24px 0 30px}
@@ -55,7 +56,7 @@
     </div>
     <div class="hero-copy">
       <p class="erole">Content Creator &amp; Video Editor</p>
-      <h1 class="ename">Fatama Ramadan</h1>
+      <h1 class="ename" aria-label="Fatama Ramadan"><span class="nw">Fatama</span> <span class="nw">Ramadan</span></h1>
       <p class="esvc">Video editing · Social design · Reels · Pages</p>
     </div>
   </div>
@@ -232,6 +233,18 @@
   secs.forEach(function(s){io2.observe(s)});
 
   /* continuous gradient across the hook, word by word */
+  /* name: one continuous gradient across the two words */
+  document.querySelectorAll('.ename').forEach(function(h){
+    var ws=h.querySelectorAll('.nw'); if(!ws.length) return;
+    var r=h.getBoundingClientRect();
+    var g='linear-gradient(100deg,#7b2ff7 0%,#e6007e 45%,#1f5bff 100%)';
+    ws.forEach(function(s){
+      var b=s.getBoundingClientRect();
+      s.style.backgroundImage=g;
+      s.style.backgroundSize=r.width+'px 100%';
+      s.style.backgroundPosition=(b.left-r.left)+'px 0';
+    });
+  });
   document.querySelectorAll('.hook').forEach(function(h){
     var box=h.getBoundingClientRect(), W=box.width;
     h.querySelectorAll('.w').forEach(function(s){
