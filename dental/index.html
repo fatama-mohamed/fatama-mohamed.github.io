@@ -41,10 +41,13 @@ img{max-width:100%;height:auto}
 .nav .links{display:none;gap:18px;margin-inline-start:auto;font-size:13px;font-weight:700;color:#c3d1cf}
 .nav .links a:hover{color:var(--teal-lt)}
 @media(min-width:600px){.nav .links{display:flex}}
-.nav .cta{display:inline-flex;align-items:center;gap:7px;background:var(--wa);color:#04231a;font-weight:800;
-  font-size:13px;padding:9px 14px;border-radius:999px;margin-inline-start:auto}
-.nav .cta svg{width:16px;height:16px;fill:currentColor}
-@media(min-width:600px){.nav .cta{margin-inline-start:0}}
+.nav .lang{display:inline-flex;align-items:center;justify-content:center;min-width:48px;
+  margin-inline-start:auto;padding:7px 12px;border:1px solid rgba(242,247,246,.30);border-radius:999px;
+  background:transparent;color:var(--paper);font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;
+  letter-spacing:.08em;cursor:pointer}
+.nav .lang:hover{border-color:var(--teal-lt);color:var(--teal-lt)}
+.nav .lang:focus-visible{outline:2px solid var(--teal-lt);outline-offset:3px}
+@media(min-width:600px){.nav .lang{margin-inline-start:0}}
 
 /* hero */
 .hero{position:relative;overflow:hidden;isolation:isolate;background:var(--ink)}
@@ -87,10 +90,7 @@ h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgb
 /* icon row */
 .icons{position:relative;z-index:6;margin:-26px 0 0}
 .icons .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.icons .row{align-items:start}
-.icons .c:nth-child(1){margin-top:0}
-.icons .c:nth-child(2){margin-top:14px}
-.icons .c:nth-child(3){margin-top:6px}
+.icons .row{align-items:stretch}
 .icons .c{background:linear-gradient(180deg,var(--panel2),#091313);border:1px solid var(--line);
   border-radius:16px;padding:13px 6px 11px;text-align:center;
   box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(0,192,192,.10)}
@@ -226,10 +226,7 @@ footer .emg{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
     <span><b>عيادة أسنان</b><i>عمّان</i></span>
   </a>
   <div class="links"><a href="#why">ليه لُمعة</a><a href="#results">النتائج</a><a href="#treat">العلاجات</a><a href="#clinic">العيادة</a></div>
-  <a class="cta" href="https://wa.me/962795142412">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.84 1h.01a7.94 7.94 0 0 0 5.55-13.58Zm-5.55 12.2h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.59 6.59 0 1 1 5.6 3.09Zm3.62-4.94c-.2-.1-1.17-.58-1.35-.64-.18-.07-.31-.1-.44.1-.13.2-.5.64-.62.77-.11.13-.23.15-.42.05a5.4 5.4 0 0 1-1.6-.99 6 6 0 0 1-1.1-1.37c-.11-.2-.01-.3.09-.4.09-.09.2-.23.3-.35.1-.12.13-.2.2-.34.06-.13.03-.25-.02-.35-.05-.1-.44-1.07-.6-1.46-.16-.38-.32-.33-.44-.34h-.38c-.13 0-.34.05-.52.25-.18.2-.68.66-.68 1.62 0 .95.7 1.87.8 2 .1.13 1.37 2.1 3.32 2.94.46.2.83.32 1.11.41.47.15.9.13 1.23.08.38-.06 1.17-.48 1.34-.94.16-.46.16-.86.11-.94-.05-.08-.18-.13-.38-.23Z"/></svg>
-    احجز موعد
-  </a>
+  <button class="lang" id="lang" type="button" aria-label="Switch to English">EN</button>
 </div></nav>
 
 <header class="hero" id="top">
@@ -395,6 +392,10 @@ footer .emg{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
   </div>
 </div></footer>
 
+<a class="fab show" href="https://wa.me/962795142412" aria-label="تواصل معنا عبر واتساب">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.84 1h.01a7.94 7.94 0 0 0 5.55-13.58Zm-5.55 12.2h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.59 6.59 0 1 1 5.6 3.09Zm3.62-4.94c-.2-.1-1.17-.58-1.35-.64-.18-.07-.31-.1-.44.1-.13.2-.5.64-.62.77-.11.13-.23.15-.42.05a5.4 5.4 0 0 1-1.6-.99 6 6 0 0 1-1.1-1.37c-.11-.2-.01-.3.09-.4.09-.09.2-.23.3-.35.1-.12.13-.2.2-.34.06-.13.03-.25-.02-.35-.05-.1-.44-1.07-.6-1.46-.16-.38-.32-.33-.44-.34h-.38c-.13 0-.34.05-.52.25-.18.2-.68.66-.68 1.62 0 .95.7 1.87.8 2 .1.13 1.37 2.1 3.32 2.94.46.2.83.32 1.11.41.47.15.9.13 1.23.08.38-.06 1.17-.48 1.34-.94.16-.46.16-.86.11-.94-.05-.08-.18-.13-.38-.23Z"/></svg>
+</a>
+
 
 
 <script>
@@ -418,5 +419,71 @@ footer .emg{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
 })();
 </script>
 
+
+<script>
+(function(){
+  var dict={
+    "لُمعة — شعار عيادة أسنان":"Lum'a — dental clinic logo",
+    "عيادة أسنان":"Dental clinic","عمّان":"Amman",
+    "ليه لُمعة":"Why Lum'a","النتائج":"Results","العلاجات":"Treatments","العيادة":"Clinic",
+    "احجز موعد":"Book a visit","امرأة تبتسم في عيادة أسنان":"Woman smiling at a dental clinic",
+    "ضحكة":"A smile","تفرق.":"makes a difference.",
+    "أسنان مرتبة، وموعد بيحتسم":"Well-cared-for teeth and a smooth visit.",
+    "احجز موعدك الآن":"Book your visit now","عمّان — عبدون":"Amman — Abdoun",
+    "الأحد – الخميس، ١٠ص – ٧م":"Sunday – Thursday, 10 AM – 7 PM",
+    "فريق متخصص":"Specialist team","أحدث التقنيات":"Latest technology","أمان عالي":"High safety",
+    "ابتسامتك تستاهل":"Your smile deserves","عناية مختلفة":"different care",
+    "ابتسامتك تستاهل عناية مختلفة":"Your smile deserves different care",
+    "أحدث تقنيات العلاج":"Modern treatment technology",
+    "أجهزة حديثة وتشخيص دقيق، بلا جلسات زيادة.":"Modern equipment and precise diagnosis, with no unnecessary visits.",
+    "تعقيم واهتمام بالتفاصيل":"Sterilization and attention to detail",
+    "كل أداة تُفتح قدامك، وكل تفصيل له إجراء.":"Every instrument is opened in front of you, and every detail follows a process.",
+    "شرح واضح قبل كل خطوة":"A clear explanation at every step",
+    "تعرف شو رح يصير، وليش، وقديش، قبل ما نبدأ.":"Know what will happen, why, and how much before we begin.",
+    "ابتسامات تتغير":"Smiles transformed","مع لُمعة":"with Lum'a",
+    "ابتسامات تتغير مع لُمعة":"Smiles transformed with Lum'a",
+    "نتائج حقيقية .. لابتسامة أجمل":"Real results for a brighter smile",
+    "قبل العلاج":"Before","بعد العلاج":"After",
+    "قبل العلاج — أسنان قبل التجميل":"Before treatment — teeth before cosmetic work",
+    "بعد العلاج — أسنان بعد التجميل":"After treatment — teeth after cosmetic work",
+    "حالة ثانية — قبل العلاج":"Second case — before treatment",
+    "حالة ثانية — بعد العلاج":"Second case — after treatment",
+    "اضغط على أي علاج لتعرف تفاصيله.":"Tap a treatment to learn more.",
+    "تنظيف وتلميع":"Cleaning and polishing","حشوة بلون السن":"Tooth-colored filling",
+    "تبييض":"Whitening","تقويم":"Braces","زراعة":"Dental implants","علاج عصب":"Root canal",
+    "إزالة الجير والتلميع، أول خطوة في أي خطة علاج. جلسة واحدة.":"Tartar removal and polishing, the first step in any treatment plan. One visit.",
+    "حشوة تجميلية بلون السن نفسه، بلا ما تبيّن.":"A cosmetic filling matched to your tooth, so it blends in.",
+    "تبييض في العيادة أو في البيت، حسب حالة أسنانك.":"In-office or at-home whitening, based on your teeth.",
+    "تقويم معدني أو شفاف، مع خطة واضحة من أول زيارة.":"Metal or clear braces, with a clear plan from your first visit.",
+    "تقييم كامل قبل أي قرار بزراعة الأسنان.":"A full assessment before any implant decision.",
+    "تخدير كامل، وغالباً جلسة واحدة.":"Full anesthesia, usually in one visit.",
+    "عن":"About","عن العيادة":"About the clinic",
+    "تشخيص واضح، وخطة مكتوبة تعرفها قبل ما نبدأ. أحدث الأجهزة، وتعقيم صارم.":"Clear diagnosis and a written plan before we start. Modern equipment and strict sterilization.",
+    "تعرف علينا أكثر":"Learn more about us","احجز موعدك":"Book your appointment",
+    "ابعث رسالة على واتساب، وبنأكد لك الموعد.":"Send us a WhatsApp message and we will confirm your appointment.",
+    "أو اتصل:":"Or call:","العنوان":"Address","الأردن":"Jordan",
+    "المواعيد":"Hours","الأحد – الخميس":"Sunday – Thursday",
+    "١٠ صباحاً – ٧ مساءً":"10 AM – 7 PM","تواصل":"Contact",
+    "واتساب":"WhatsApp","ألم شديد؟ نحجز لك نفس اليوم.":"Severe pain? Ask about a same-day appointment.",
+    "الحالة الأولى":"First case","الحالة الثانية":"Second case",
+    "تواصل معنا عبر واتساب":"Chat with us on WhatsApp"
+  };
+  var btn=document.getElementById("lang"),fab=document.querySelector(".fab"),en=false;
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),items=[],node;
+  function key(s){return s.replace(/\u00a0/g," ").replace(/\s+/g," ").trim()}
+  while((node=walker.nextNode())){var k=key(node.nodeValue);if(k&&Object.prototype.hasOwnProperty.call(dict,k))items.push({node:node,original:node.nodeValue,key:k})}
+  var attrs=[];document.querySelectorAll("[alt],[aria-label]").forEach(function(el){["alt","aria-label"].forEach(function(name){var v=el.getAttribute(name),k=v&&key(v);if(k&&Object.prototype.hasOwnProperty.call(dict,k))attrs.push({el:el,name:name,original:v,key:k})})});
+  btn.addEventListener("click",function(){
+    en=!en;document.documentElement.lang=en?"en":"ar";document.documentElement.dir=en?"ltr":"rtl";
+    items.forEach(function(item){var raw=item.original,lead=(raw.match(/^\s*/) || [""])[0],tail=(raw.match(/\s*$/) || [""])[0];item.node.nodeValue=en?lead+dict[item.key]+tail:raw});
+    attrs.forEach(function(item){item.el.setAttribute(item.name,en?dict[item.key]:item.original)});
+    btn.textContent=en?"ع":"EN";btn.setAttribute("aria-label",en?"Switch to Arabic":"Switch to English");
+    document.title=en?"Lum'a — Dental clinic in Amman":"لُمعة — عيادة أسنان في عمّان | مفهوم تصميم";
+  });
+  if(fab){var booking=document.querySelector(".book");if(booking&&"IntersectionObserver" in window){
+    var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){fab.classList.toggle("show",!entry.isIntersecting)})},{threshold:0.08});observer.observe(booking);
+  }}
+})();
+</script>
 </body>
 </html>
