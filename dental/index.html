@@ -47,22 +47,22 @@ img{max-width:100%;height:auto}
 @media(min-width:600px){.nav .cta{margin-inline-start:0}}
 
 /* hero */
-.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:420px;
+.hero{position:relative;display:grid;grid-template-columns:45% 55%;
   overflow:hidden;isolation:isolate;
   background:radial-gradient(80% 60% at 88% 18%,rgba(0,192,192,.20),transparent 70%),var(--ink)}
 .hero .ph{position:relative;grid-column:2;line-height:0;min-height:100%}
-.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .hero .ph::after{content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,rgba(5,10,10,0) 46%,rgba(5,10,10,.72) 84%,var(--ink) 100%),
              linear-gradient(0deg,rgba(5,10,10,.62),transparent 32%)}
 .hero .txt{grid-column:1;position:relative;z-index:2;display:flex;flex-direction:column;
-  justify-content:center;gap:8px;padding:18px 14px 22px 10px}
-.hero .txt .btn{padding:12px 12px;font-size:13.5px;white-space:nowrap;gap:6px}
-.hero .txt .btn svg{width:17px;height:17px}
+  justify-content:center;gap:7px;padding:14px 10px 16px 4px}
+.hero .txt .btn{padding:10px 9px;font-size:12.5px;white-space:nowrap;gap:5px}
+.hero .txt .btn svg{width:15px;height:15px}
 .hero .strip{display:none}
 @media(min-width:600px){.hero .strip{display:flex}}
-.hero .mark{width:clamp(84px,23vw,150px);height:auto;margin:0;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
-h1{font-size:clamp(31px,10.4vw,84px);line-height:.92;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
+.hero .mark{width:clamp(60px,17vw,132px);height:auto;margin:0;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
+h1{font-size:clamp(25px,8.2vw,78px);line-height:.92;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
 h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgba(0,192,192,.45)}
 .lead{font-size:clamp(12px,3.2vw,20px);font-weight:600;margin:0;max-width:none;color:#dbe7e5;line-height:1.45}
 .cta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
@@ -132,15 +132,20 @@ h2 span{color:var(--teal);text-shadow:0 0 28px rgba(0,192,192,.4)}
 /* about */
 .about .panel{display:grid;grid-template-columns:1fr 116px;gap:12px;align-items:center}
 .about .ab-ph{grid-column:1/-1;grid-row:1}
+.about .ab-ph2{grid-column:1/-1;grid-row:2}
+.about .ab-txt{grid-row:3}
+.about .tooth{grid-row:3}
 .about .ab-txt{grid-column:1;grid-row:2}
 .about .tooth{grid-column:2;grid-row:2;justify-self:center}
 @media(min-width:600px){
   .about .panel{grid-template-columns:1.05fr 1fr 132px;grid-template-rows:auto}
   .about .ab-txt{grid-column:1;grid-row:1}
   .about .ab-ph{grid-column:2;grid-row:1}
-  .about .tooth{grid-column:3;grid-row:1}
+  .about .ab-ph2{grid-column:2;grid-row:2}
+  .about .tooth{grid-column:3;grid-row:1/3}
 }
-.about .ab-ph{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 34px rgba(0,192,192,.16)}
+.about .ab-ph,.about .ab-ph2{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 34px rgba(0,192,192,.16)}
+.about .ab-ph2 img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .about .ab-ph img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .about p{margin:10px 0 0;color:var(--dim);font-size:14.5px;line-height:1.65}
 .tooth{width:112px;height:112px;margin:0;filter:drop-shadow(0 0 22px rgba(0,192,192,.6))}
@@ -163,13 +168,13 @@ h2 span{color:var(--teal);text-shadow:0 0 28px rgba(0,192,192,.4)}
   justify-content:space-between;gap:14px;flex-wrap:wrap}
 .info span{color:var(--dim);font-size:12px;letter-spacing:.08em}
 .info a{color:var(--teal-lt);font-weight:700}
-footer{border-top:1px solid rgba(0,192,192,.16);padding:28px 0 40px;color:var(--dim);font-size:12.5px}
+footer{border-top:1px solid rgba(0,192,192,.16);padding:24px 0 26px;color:var(--dim);font-size:12.5px}
 footer .cols{display:grid;gap:18px}
 @media(min-width:600px){footer .cols{grid-template-columns:1fr 1fr 1fr}}
 footer b{display:block;color:var(--paper);font-size:11.5px;letter-spacing:.1em;margin-bottom:6px}
 footer p{margin:0;line-height:1.6}
 footer a{color:var(--teal-lt)}
-footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,192,.14);display:flex;
+footer .base{margin-top:16px;padding-top:12px;border-top:1px solid rgba(0,192,192,.14);display:flex;
   justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;color:#6d8382}
 
 .fab{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;
@@ -244,7 +249,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
       <span><b></b>الأحد – الخميس، ١٠ص – ٧م</span>
     </div>
   </div>
-  <div class="ph"><img src="img/hero-portrait.jpg" alt="امرأة تبتسم في عيادة أسنان" width="425" height="825" fetchpriority="high" decoding="async"></div>
+  <div class="ph"><img src="img/hero-portrait.jpg" alt="امرأة تبتسم في عيادة أسنان" width="720" height="800" fetchpriority="high" decoding="async"></div>
 </header>
 
 <section class="icons"><div class="wrap"><div class="row">
@@ -359,10 +364,11 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
 </div></section>
 
 <section class="sec about" id="about"><div class="wrap"><div class="panel">
-  <div class="ab-ph"><img src="img/room.jpg" alt="غرفة علاج في العيادة" width="889" height="667" loading="lazy" decoding="async"></div>
+  <div class="ab-ph"><img src="img/about-1.jpg" alt="كرسي علاج في العيادة" width="1000" height="750" loading="lazy" decoding="async"></div>
+  <div class="ab-ph2"><img src="img/about-2.jpg" alt="غرفة علاج في العيادة" width="900" height="675" loading="lazy" decoding="async"></div>
   <div class="ab-txt">
     <h2>عن <span>العيادة</span></h2>
-    <p>في لُمعة، كل حالة تبدأ بتشخيص واضح وخطة مكتوبة تعرفها قبل ما نبدأ. أحدث الأجهزة، فريق متخصص، وتعقيم صارم — عشان تطلع بابتسامة تفرق.</p>
+    <p>تشخيص واضح، وخطة مكتوبة تعرفها قبل ما نبدأ. أحدث الأجهزة، وتعقيم صارم.</p>
     <a class="btn ghost" href="#clinic">تعرف علينا أكثر</a>
   </div>
   <svg class="tooth" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c8 0 12 4 18 4 5 0 8-3 8 3 0 7-3 12-5 20-2 8-2.5 14-3.7 21-1 6-1.7 10-5 10-4 0-4.5-5-6-12-1-6-2-9-4.3-9s-3.3 3-4.3 9c-1.5 7-2 12-6 12-3.3 0-4-4-5-10-1.2-7-1.7-13-3.7-21-2-8-5-13-5-20 0-6 3-3 8-3 6 0 10-4 18-4Z"/></svg>
@@ -384,16 +390,16 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
   <div class="info">
     <p><span>العنوان</span><span>عمّان — عبدون (توضيحي)</span></p>
     <p><span>المواعيد</span><span>الأحد – الخميس، ١٠ص – ٧م</span></p>
-    <p><span>واتساب</span><a class="tel" href="https://wa.me/962795142412">+962 7 9514 2412</a></p>
+    <p><span>واتساب</span><a href="https://wa.me/962795142412">راسلنا على واتساب</a></p>
     <p><span>الطوارئ</span><span>ألم شديد؟ نحجز لك نفس اليوم.</span></p>
   </div>
 </div></section>
 
 <footer><div class="wrap">
   <div class="cols">
-    <div><b>العيادة</b><p>عمّان — عبدون<br>الأردن</p></div>
-    <div><b>التواصل</b><p><a class="tel" href="https://wa.me/962795142412">+962 7 9514 2412</a><br>واتساب واتصال</p></div>
+    <div><b>العنوان</b><p>عمّان — عبدون<br>الأردن</p></div>
     <div><b>المواعيد</b><p>الأحد – الخميس<br>١٠ صباحاً – ٧ مساءً</p></div>
+    <div><b>تواصل</b><p><a href="https://wa.me/962795142412">واتساب</a> · <a href="#treat">العلاجات</a></p></div>
   </div>
   <div class="base">
     <span>مفهوم تصميم — عيادة خيالية، ليست عيادة حقيقية.</span>
