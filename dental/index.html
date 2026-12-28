@@ -47,21 +47,26 @@ img{max-width:100%;height:auto}
 @media(min-width:600px){.nav .cta{margin-inline-start:0}}
 
 /* hero */
-.hero{position:relative;display:grid;grid-template-columns:45% 55%;
-  overflow:hidden;isolation:isolate;
-  background:radial-gradient(80% 60% at 88% 18%,rgba(0,192,192,.20),transparent 70%),var(--ink)}
-.hero .ph{position:relative;grid-column:2;line-height:0;min-height:100%}
-.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:66% top}
-.hero .ph::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(5,10,10,0) 72%,rgba(5,10,10,.55) 92%,rgba(5,10,10,.85) 100%),
-             linear-gradient(0deg,rgba(5,10,10,.55),transparent 28%)}
-.hero .txt{grid-column:1;position:relative;z-index:2;display:flex;flex-direction:column;
-  justify-content:center;gap:7px;padding:14px 10px 16px 4px}
+.hero{position:relative;overflow:hidden;isolation:isolate;min-height:640px;background:var(--ink)}
+.hero .ph{position:absolute;inset:0;z-index:0;line-height:0}
+.hero .ph picture{display:block;width:100%;height:100%}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.hero .ph::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,10,10,.30) 0%,rgba(5,10,10,.02) 24%,rgba(5,10,10,.34) 52%,rgba(5,10,10,.90) 76%,var(--ink) 94%)}
+.hero .hwrap{position:relative;z-index:2;min-height:640px;display:flex;align-items:flex-end}
+.hero .txt{display:flex;flex-direction:column;gap:8px;padding:0 0 28px;width:100%}
 .hero .txt .btn{padding:10px 9px;font-size:12.5px;white-space:nowrap;gap:5px}
 .hero .txt .btn svg{width:15px;height:15px}
 .hero .strip{display:none}
 @media(min-width:600px){.hero .strip{display:flex}}
 .hero .mark{width:clamp(60px,17vw,132px);height:auto;margin:0;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
+@media(min-width:760px){
+  .hero{min-height:620px}
+  .hero .ph img{object-position:0% 34%}
+  .hero .ph::after{background:linear-gradient(90deg,rgba(5,10,10,0) 30%,rgba(5,10,10,.18) 44%,rgba(5,10,10,.70) 57%,rgba(5,10,10,.95) 66%,var(--ink) 78%)}
+  .hero .hwrap{min-height:620px;align-items:center}
+  .hero .txt{width:46%;margin-inline-start:auto;padding:60px 0 44px}
+}
 h1{font-size:clamp(25px,8.2vw,78px);line-height:.92;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
 h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgba(0,192,192,.45)}
 .lead{font-size:clamp(12px,3.2vw,20px);font-weight:600;margin:0;max-width:none;color:#dbe7e5;line-height:1.45}
@@ -228,7 +233,7 @@ footer .emg{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
 </div></nav>
 
 <header class="hero" id="top">
-  <div class="txt">
+  <div class="wrap hwrap"><div class="txt">
     <img class="mark" src="img/logo.png" alt="لُمعة — شعار عيادة أسنان" width="420" height="287">
     <h1>ضحكة<em>تفرق.</em></h1>
     <p class="lead">أسنان مرتبة، وموعد&nbsp;بيحتسم</p>
@@ -244,8 +249,11 @@ footer .emg{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
       <span><b></b>عمّان — عبدون</span>
       <span><b></b>الأحد – الخميس، ١٠ص – ٧م</span>
     </div>
-  </div>
-  <div class="ph"><img src="img/hero-hijab.jpg?v=2" alt="امرأة تبتسم في عيادة أسنان" width="720" height="800" fetchpriority="high" decoding="async"></div>
+  </div></div>
+  <div class="ph"><picture>
+    <source media="(min-width:760px)" srcset="img/hero-wide.jpg">
+    <img src="img/hero-hijab.jpg?v=3" alt="امرأة تبتسم في عيادة أسنان" width="720" height="900" fetchpriority="high" decoding="async">
+  </picture></div>
 </header>
 
 <section class="icons"><div class="wrap"><div class="row">
