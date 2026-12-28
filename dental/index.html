@@ -47,11 +47,11 @@ img{max-width:100%;height:auto}
 @media(min-width:600px){.nav .cta{margin-inline-start:0}}
 
 /* hero */
-.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:min(64svh,460px);
+.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:420px;
   overflow:hidden;isolation:isolate;
   background:radial-gradient(80% 60% at 88% 18%,rgba(0,192,192,.20),transparent 70%),var(--ink)}
 .hero .ph{position:relative;grid-column:2;line-height:0;min-height:100%}
-.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
 .hero .ph::after{content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,rgba(5,10,10,0) 46%,rgba(5,10,10,.72) 84%,var(--ink) 100%),
              linear-gradient(0deg,rgba(5,10,10,.62),transparent 32%)}
@@ -64,7 +64,7 @@ img{max-width:100%;height:auto}
 .hero .mark{width:clamp(84px,23vw,150px);height:auto;margin:0;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
 h1{font-size:clamp(31px,10.4vw,84px);line-height:.92;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
 h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgba(0,192,192,.45)}
-.lead{font-size:clamp(12.5px,3.3vw,20px);font-weight:600;margin:0;max-width:22ch;color:#dbe7e5}
+.lead{font-size:clamp(12px,3.2vw,20px);font-weight:600;margin:0;max-width:none;color:#dbe7e5;line-height:1.45}
 .cta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:999px;
   font-weight:800;font-size:14px;border:1px solid transparent;font-family:inherit;transition:transform .15s,box-shadow .2s}
@@ -82,6 +82,10 @@ h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgb
 /* icon row */
 .icons{position:relative;z-index:6;margin:-26px 0 0}
 .icons .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.icons .row{align-items:start}
+.icons .c:nth-child(1){margin-top:0}
+.icons .c:nth-child(2){margin-top:14px}
+.icons .c:nth-child(3){margin-top:6px}
 .icons .c{background:linear-gradient(180deg,var(--panel2),#091313);border:1px solid var(--line);
   border-radius:16px;padding:13px 6px 11px;text-align:center;
   box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(0,192,192,.10)}
@@ -126,12 +130,20 @@ h2 span{color:var(--teal);text-shadow:0 0 28px rgba(0,192,192,.4)}
 @media(prefers-reduced-motion:reduce){.t .body{animation:none}.t .chev{transition:none}}
 
 /* about */
-.about .panel{display:grid;gap:16px;align-items:center}
-@media(min-width:600px){.about .panel{grid-template-columns:1fr .85fr}}
+.about .panel{display:grid;grid-template-columns:1fr 116px;gap:12px;align-items:center}
+.about .ab-ph{grid-column:1/-1;grid-row:1}
+.about .ab-txt{grid-column:1;grid-row:2}
+.about .tooth{grid-column:2;grid-row:2;justify-self:center}
+@media(min-width:600px){
+  .about .panel{grid-template-columns:1.05fr 1fr 132px;grid-template-rows:auto}
+  .about .ab-txt{grid-column:1;grid-row:1}
+  .about .ab-ph{grid-column:2;grid-row:1}
+  .about .tooth{grid-column:3;grid-row:1}
+}
 .about .ab-ph{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 34px rgba(0,192,192,.16)}
 .about .ab-ph img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .about p{margin:10px 0 0;color:var(--dim);font-size:14.5px;line-height:1.65}
-.tooth{width:74px;height:74px;margin:14px 0 0;filter:drop-shadow(0 0 22px rgba(0,192,192,.6))}
+.tooth{width:112px;height:112px;margin:0;filter:drop-shadow(0 0 22px rgba(0,192,192,.6))}
 .tooth path{fill:none;stroke:var(--teal-lt);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .about .btn{margin-top:14px}
 
@@ -218,7 +230,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
   <div class="txt">
     <img class="mark" src="img/logo.png" alt="لُمعة — شعار عيادة أسنان" width="420" height="287">
     <h1>ضحكة<em>تفرق.</em></h1>
-    <p class="lead">أسنان مرتبة، وموعد بيحتسم</p>
+    <p class="lead">أسنان مرتبة، وموعد&nbsp;بيحتسم</p>
     <div class="cta">
       <a class="btn pill" href="https://wa.me/962795142412">
         <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3.5V7M16 3.5V7"/><path d="M8 14h3"/></svg>
@@ -232,7 +244,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
       <span><b></b>الأحد – الخميس، ١٠ص – ٧م</span>
     </div>
   </div>
-  <div class="ph"><img src="img/hero-portrait.jpg" alt="امرأة تبتسم في عيادة أسنان" width="545" height="825" fetchpriority="high" decoding="async"></div>
+  <div class="ph"><img src="img/hero-portrait.jpg" alt="امرأة تبتسم في عيادة أسنان" width="425" height="825" fetchpriority="high" decoding="async"></div>
 </header>
 
 <section class="icons"><div class="wrap"><div class="row">
@@ -348,7 +360,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
 
 <section class="sec about" id="about"><div class="wrap"><div class="panel">
   <div class="ab-ph"><img src="img/room.jpg" alt="غرفة علاج في العيادة" width="889" height="667" loading="lazy" decoding="async"></div>
-  <div>
+  <div class="ab-txt">
     <h2>عن <span>العيادة</span></h2>
     <p>في لُمعة، كل حالة تبدأ بتشخيص واضح وخطة مكتوبة تعرفها قبل ما نبدأ. أحدث الأجهزة، فريق متخصص، وتعقيم صارم — عشان تطلع بابتسامة تفرق.</p>
     <a class="btn ghost" href="#clinic">تعرف علينا أكثر</a>
@@ -388,9 +400,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
   </div>
 </div></footer>
 
-<a class="fab" href="https://wa.me/962795142412" aria-label="احجز على واتساب">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.84 1h.01a7.94 7.94 0 0 0 5.55-13.58Zm-5.55 12.2h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.59 6.59 0 1 1 5.6 3.09Zm3.62-4.94c-.2-.1-1.17-.58-1.35-.64-.18-.07-.31-.1-.44.1-.13.2-.5.64-.62.77-.11.13-.23.15-.42.05a5.4 5.4 0 0 1-1.6-.99 6 6 0 0 1-1.1-1.37c-.11-.2-.01-.3.09-.4.09-.09.2-.23.3-.35.1-.12.13-.2.2-.34.06-.13.03-.25-.02-.35-.05-.1-.44-1.07-.6-1.46-.16-.38-.32-.33-.44-.34h-.38c-.13 0-.34.05-.52.25-.18.2-.68.66-.68 1.62 0 .95.7 1.87.8 2 .1.13 1.37 2.1 3.32 2.94.46.2.83.32 1.11.41.47.15.9.13 1.23.08.38-.06 1.17-.48 1.34-.94.16-.46.16-.86.11-.94-.05-.08-.18-.13-.38-.23Z"/></svg>
-</a>
+
 
 <script>
 (function(){
@@ -412,12 +422,6 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
   }
 })();
 </script>
-<script>
-(function(){
-  var fab=document.querySelector('.fab');
-  function tick(){ if(!fab) return; fab.classList.toggle('show', window.scrollY > window.innerHeight*0.75); }
-  tick(); window.addEventListener('scroll', tick, {passive:true});
-})();
-</script>
+
 </body>
 </html>
