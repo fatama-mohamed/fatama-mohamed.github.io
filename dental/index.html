@@ -28,6 +28,8 @@ img{display:block;max-width:100%;height:auto}
 .brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.01em}
 .brand i{font-style:normal;color:var(--mint)}
 .brand u{font-size:9px;letter-spacing:.3em;color:var(--dim);text-decoration:none}
+.brand img.mark{height:30px;width:auto;display:block}
+.hero .mark-lg{width:210px;height:auto;display:block;margin:16px 0 2px}
 .lang{font-size:12px;font-weight:700;letter-spacing:.08em;border:1px solid rgba(244,242,236,.28);
   background:none;color:var(--paper);border-radius:999px;padding:6px 12px;cursor:pointer;font-family:inherit}
 .lang:hover{border-color:var(--mint);color:var(--mint)}
@@ -120,12 +122,13 @@ footer a{color:var(--mint)}
 <body>
 
 <nav class="nav"><div class="wrap">
-  <div class="brand"><i>◆</i> <span data-ar="لُمعة" data-en="Lum'a">لُمعة</span> <u data-ar="عيادة أسنان" data-en="DENTAL">عيادة أسنان</u></div>
+  <div class="brand"><img class="mark" src="img/logo.png" alt="لُمعة — شعار عيادة أسنان" width="420" height="287" fetchpriority="high" decoding="async"> <u data-ar="عيادة أسنان" data-en="DENTAL">عيادة أسنان</u></div>
   <button class="lang" id="lang" type="button">EN</button>
 </div></nav>
 
 <header class="hero"><div class="wrap">
   <span class="k" data-ar="مفهوم تصميم" data-en="DESIGN CONCEPT">مفهوم تصميم</span>
+  <img class="mark-lg reveal" src="img/logo.png" alt="لُمعة — شعار عيادة أسنان" width="420" height="287" fetchpriority="high" decoding="async">
   <h1 class="h1"><span data-ar="ضحكة" data-en="A smile">ضحكة</span><em data-ar="تفرق." data-en="that shows.">تفرق.</em></h1>
   <p class="lead" data-ar="أسنان مرتّبة، وخطة واضحة، وموعد يحترم وقتك." data-en="Tidy teeth, a clear plan, and an appointment that respects your time.">أسنان مرتّبة، وخطة واضحة، وموعد يحترم وقتك.</p>
   <p class="sub" data-ar="عيادة أسنان في عمّان — تصميم موقع من الصفر، عربي أولاً." data-en="A dental clinic in Amman — a site designed from scratch, Arabic first.">عيادة أسنان في عمّان — تصميم موقع من الصفر، عربي أولاً.</p>
