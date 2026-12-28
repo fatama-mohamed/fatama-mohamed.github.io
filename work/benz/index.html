@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BENZ SUMMER | Fatama Ramadan — content creator and video editor</title>
+<meta name="description" content="BENZ SUMMER for MrBenz, Jordan: a 31-second vertical ad built as a 3D cartoon, with the bottle character speaking Jordanian Arabic.">
+<meta name="theme-color" content="#06121e">
+<link rel="stylesheet" href="../../preview/style.css?v=11">
+<style>
+/* ---- BENZ SUMMER: summer-blue case page ---- */
+body.proj-page.bz{
+  --acc:#4fb8ff;
+  --bz-ink:#06121e; --bz-panel:#0b1c2b; --bz-line:rgba(234,242,248,.16);
+  --bz-blue:#4fb8ff; --bz-deep:#0a2c46; --bz-sand:#e7cfa4; --bz-wood:#8a5a32;
+  --bz-cream:#eaf2f8; --bz-mute:#93a8b8;
+  background:var(--bz-ink); color:var(--bz-cream);
+}
+body.bz .p-hero{position:relative;overflow:hidden;padding-block:6px 4px}
+body.bz .p-hero:before{
+  content:"";position:absolute;right:-40%;top:-30%;width:150%;height:130%;pointer-events:none;
+  background:radial-gradient(60% 60% at 70% 20%,rgba(79,184,255,.22),rgba(79,184,255,0) 70%);
+}
+body.bz .p-hero>*{position:relative}
+body.bz .p-h1{font-size:clamp(46px,14.6vw,104px);line-height:.9;letter-spacing:.005em;margin:10px 0 14px}
+body.bz .p-h1 span{display:block}
+body.bz .p-h1 span+span{color:var(--bz-blue)}
+body.bz .p-role em{color:var(--bz-blue)}
+body.bz .p-lede{max-width:44ch}
+body.bz .p-meta{border-color:var(--bz-line)}
+body.bz .p-meta dt{color:#7e93a3}
+body.bz .p-meta dd{color:#e3edf5}
+body.bz .p-sec{padding-block:34px 4px}
+body.bz .p-sec h2{color:#fff}
+body.bz .sub{color:var(--bz-blue)}
+body.bz .back{color:#9fb4c4}
+body.bz .back:hover{color:#fff}
+body.bz .next{border-color:var(--bz-line)}
+body.bz .p-foot{color:#7e93a3}
+
+/* film slot */
+.bz-reel{max-width:300px;margin:0 auto}
+.bz-frame{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  border:1px dashed rgba(79,184,255,.42);border-radius:16px;
+  background:
+    radial-gradient(90% 70% at 50% 0%,rgba(79,184,255,.16),transparent 65%),
+    linear-gradient(180deg,#0a1a29,#071522);
+  color:var(--bz-cream);text-align:center;padding:18px;
+}
+.bz-frame-916{aspect-ratio:9/16}
+.bz-frame-45{aspect-ratio:3/4;max-width:238px}
+.bz-tag{
+  position:absolute;top:10px;left:10px;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.18em;text-transform:uppercase;color:#8fd2ff;background:rgba(79,184,255,.12);
+  border:1px solid rgba(79,184,255,.35);border-radius:999px;padding:4px 7px;
+}
+.bz-frame b{font-family:"Aime",Georgia,serif;font-weight:800;font-size:16px;letter-spacing:-.01em;color:#eaf2f8}
+.bz-frame .s{font-size:12px;color:#8fa6b6}
+.bz-frame-916{overflow:hidden}
+.bz-poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:26px 18px;text-align:center}
+.bz-poster b{position:relative;font-family:"Aime",Georgia,serif;font-weight:800;font-size:clamp(24px,7vw,30px);line-height:1;letter-spacing:.02em;color:#fff;text-shadow:0 2px 18px rgba(6,18,30,.8)}
+.bz-poster em{position:relative;font-style:normal;font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:#a8dcff}
+.bz-poster .sm{position:relative;font-size:12px;color:#9fb8c9;margin-top:2px}
+.bz-reel figcaption{margin-top:12px;text-align:center}
+.bz-reel figcaption b{display:block;font-size:16.5px;font-weight:600;color:#fff;margin-bottom:3px}
+.bz-reel figcaption span{display:block;font-size:14px;line-height:1.45;color:#b9cbd8}
+
+/* storyboard */
+.bz-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
+.bz-shot{
+  border:1px solid var(--bz-line);border-radius:14px;padding:12px 12px 13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  display:flex;flex-direction:column;gap:5px;min-height:132px;
+}
+.bz-shot .n{font:800 11px/1 "Aime",Georgia,serif;letter-spacing:.1em;color:var(--bz-blue)}
+.bz-shot h3{font-size:15px;font-weight:600;line-height:1.25;margin:0;color:#fff}
+.bz-shot p{margin:0;font-size:12.5px;line-height:1.4;color:#a9bdcb}
+.bz-shot .t{margin-top:auto;padding-top:9px;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6f8697}
+.bz-film{display:grid;gap:18px;margin-top:6px}
+@media(min-width:860px){.bz-film{grid-template-columns:320px 1fr;gap:34px;align-items:start}.bz-board{margin-top:0}}
+
+/* idea: real vs copy */
+.bz-vs{display:grid;gap:12px;margin:18px 0 0}
+.bz-card{border:1px solid var(--bz-line);border-radius:16px;padding:16px 16px 18px;background:var(--bz-panel)}
+.bz-card.real{border-color:rgba(79,184,255,.45);background:linear-gradient(180deg,rgba(79,184,255,.12),rgba(10,28,43,.6))}
+.bz-card.copy{opacity:.92}
+.bz-card .nm{font-family:"Aime",Georgia,serif;font-weight:800;font-size:26px;letter-spacing:-.02em;margin:0 0 4px;color:#fff}
+.bz-card.copy .nm{color:#93a8b8;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(147,168,184,.5)}
+.bz-card .rl{font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--bz-blue);margin:0 0 8px}
+.bz-card.copy .rl{color:#7e93a3}
+.bz-card p{margin:0;font-size:14px;line-height:1.5;color:#b9cbd8}
+@media(min-width:700px){.bz-vs{grid-template-columns:1fr 1fr}}
+
+/* steps */
+.bz-steps{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--bz-line)}
+.bz-steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--bz-line)}
+.bz-steps .n{font:800 12px/1.5 "Aime",Georgia,serif;color:var(--bz-blue);padding-top:2px}
+.bz-steps h3{margin:0 0 3px;font-size:16px;font-weight:600;color:#fff}
+.bz-steps p{margin:0;font-size:14px;line-height:1.5;color:#b9cbd8}
+
+/* palette */
+.bz-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}
+.bz-pal div{border:1px solid var(--bz-line);border-radius:12px;overflow:hidden;background:var(--bz-panel)}
+.bz-pal i{display:block;height:52px}
+.bz-pal span{display:block;padding:7px 8px 8px;font-size:10.5px;line-height:1.3;color:#b9cbd8}
+.bz-pal b{display:block;font-weight:600;color:#fff;font-size:11px}
+.bz-rules{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:9px}
+.bz-rules li{position:relative;padding-left:16px;font-size:14px;line-height:1.5;color:#b9cbd8}
+.bz-rules li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--bz-blue)}
+
+/* bottle */
+.bz-bottle{display:grid;gap:14px;margin:18px 0 0;align-items:start}
+.bz-bottle p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:#b9cbd8}
+@media(min-width:700px){.bz-bottle{grid-template-columns:300px 1fr;gap:26px}}
+.bz-note{font-size:13px;line-height:1.5;color:#8fa6b6;border-left:2px solid rgba(79,184,255,.5);padding-left:11px;margin:16px 0 0}
+</style>
+</head>
+<body class="proj-page bz" style="--acc:#4fb8ff">
+<div class="bar" id="bar"></div>
+
+<header class="wrap p-hero">
+  <a class="back" href="../../">← Fatama Ramadan</a>
+  <p class="p-k">Video · AI cartoon / 03</p>
+  <h1 class="p-h1"><span>BENZ</span><span>SUMMER</span></h1>
+  <p class="p-role">A perfume bottle with a personality. <em>Made for a Jordanian summer.</em></p>
+  <p class="p-lede">MrBenz's summer fragrance, sold with a character instead of a product shot: a blue bottle in sunglasses on the beach, and a copycat trying to pass for him.</p>
+
+  <dl class="p-meta">
+    <div><dt>Client</dt><dd>MrBenz (BENZ Perfume), Jordan</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Format</dt><dd>31 s vertical, four shots</dd></div>
+    <div><dt>My part</dt><dd>Idea, script, stills, prompts, edit</dd></div>
+  </dl>
+</header>
+
+<section class="wrap p-sec">
+  <span class="sub reveal">01 / The film</span>
+  <h2 class="reveal">31 seconds, four shots</h2>
+
+  <div class="bz-film">
+  <figure class="bz-reel reveal">
+    <div class="bz-frame bz-frame-916">
+      <span class="bz-tag">slot · video</span>
+      <div class="bz-poster">
+        <b>BENZ SUMMER</b>
+        <em>31 s · 9:16</em>
+        <span class="sm">the reel goes here</span>
+      </div>
+    </div>
+    <figcaption>
+      <b>BENZ SUMMER, the cut</b>
+      <span>Vertical, 31 seconds, nothing written on screen. The bottle does the talking, in Jordanian Arabic.</span>
+    </figcaption>
+  </figure>
+
+  <div class="bz-board">
+    <div class="bz-shot reveal">
+      <span class="n">01</span>
+      <h3>The arrival</h3>
+      <p>He lands on the sand in sunglasses and the summer starts from the first frame.</p>
+      <span class="t">8 s</span>
+    </div>
+    <div class="bz-shot reveal">
+      <span class="n">02</span>
+      <h3>The list</h3>
+      <p>A wooden sign ticks off a summer: sun, sea, and a lemon he keeps for freshness.</p>
+      <span class="t">8 s</span>
+    </div>
+    <div class="bz-shot reveal">
+      <span class="n">03</span>
+      <h3>The copy</h3>
+      <p>A second bottle walks in wearing the same look, same colours, none of the scent.</p>
+      <span class="t">8 s</span>
+    </div>
+    <div class="bz-shot reveal">
+      <span class="n">04</span>
+      <h3>The name</h3>
+      <p>The real one gets the last frame, name and all.</p>
+      <span class="t">8 s</span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="wrap p-sec">
+  <span class="sub reveal">02 / The idea</span>
+  <h2 class="reveal">The original, and the copy</h2>
+  <p class="p-lede reveal" style="max-width:56ch">The ad doesn't explain the product, it puts it in a fight. Two bottles on the same beach, one of them a knock-off, and the joke carried in dialect so it sounds like the shop talking to its own customers.</p>
+
+  <div class="bz-vs">
+    <div class="bz-card real reveal">
+      <p class="rl">the real one</p>
+      <p class="nm">Mr Benz</p>
+      <p>The bottle with the sunglasses. He owns the beach, he gets the last word, and his name closes the film.</p>
+    </div>
+    <div class="bz-card copy reveal">
+      <p class="rl">the knock-off</p>
+      <p class="nm">Beenz</p>
+      <p>Same shape, same colours, none of the scent. He exists so the real one has something to win against.</p>
+    </div>
+  </div>
+  <p class="bz-note reveal">Both characters are 3D stills turned into motion. Nothing was filmed.</p>
+</section>
+
+<section class="wrap p-sec">
+  <span class="sub reveal">03 / How it was made</span>
+  <h2 class="reveal">Stills, motion, dialogue, cut</h2>
+  <ol class="bz-steps reveal">
+    <li>
+      <span class="n">01</span>
+      <div><h3>Character first</h3><p>The bottle character was built as a still in ChatGPT, sunglasses and all, and kept identical from shot to shot. Every prompt ends by insisting he doesn't change.</p></div>
+    </li>
+    <li>
+      <span class="n">02</span>
+      <div><h3>Motion in Flow</h3><p>Each still went into Google Flow (Veo 3.1 Fast) with its own prompt. A generation caps at eight seconds, so the film was planned in four, then cut down to 31 seconds.</p></div>
+    </li>
+    <li>
+      <span class="n">03</span>
+      <div><h3>Dialogue inside the prompt</h3><p>The Jordanian Arabic lines were written into each prompt, so the bottle speaks them and the lips follow. No separate voice-over to line up afterwards.</p></div>
+    </li>
+    <li>
+      <span class="n">04</span>
+      <div><h3>The cut</h3><p>Four clips into one vertical cut: the strongest frame first, the sound landing on each reveal, the name on the last frame. No captions, because the words are spoken.</p></div>
+    </li>
+  </ol>
+</section>
+
+<section class="wrap p-sec">
+  <span class="sub reveal">04 / The look</span>
+  <h2 class="reveal">Summer blue, sand, wood</h2>
+
+  <div class="bz-pal reveal">
+    <div><i style="background:#4fb8ff"></i><span><b>Summer blue</b>the bottle</span></div>
+    <div><i style="background:#e7cfa4"></i><span><b>Sand</b>the beach</span></div>
+    <div><i style="background:#8a5a32"></i><span><b>Wood</b>the checklist</span></div>
+    <div><i style="background:#0a2c46"></i><span><b>Deep water</b>the frame</span></div>
+  </div>
+
+  <ul class="bz-rules reveal">
+    <li>One beach for all four shots. The same background image goes into every generation, so the sand doesn't jump between cuts.</li>
+    <li>The name in English, the talk in Arabic. The brand mark is never translated.</li>
+    <li>No text on screen. The joke lives in the voice, not in a caption.</li>
+  </ul>
+</section>
+
+<section class="wrap p-sec">
+  <span class="sub reveal">05 / The product</span>
+  <h2 class="reveal">The bottle</h2>
+
+  <div class="bz-bottle">
+    <div class="bz-frame bz-frame-45 reveal">
+      <span class="bz-tag">slot · image</span>
+      <b>Summer bottle</b>
+      <span class="s">the brand's shot goes here</span>
+    </div>
+    <div class="reveal">
+      <p>The blue bottle is the character's body, so the real thing belongs on this page next to him.</p>
+      <p>This slot takes the brand's own Summer shot. I won't draw a stand-in for a product, and the price and the notes stay off the page until the brand confirms them.</p>
+      <p class="bz-note">The campaign runs on MrBenz's own channels: <a href="https://www.instagram.com/benzperfum.jo/" target="_blank" rel="noopener" style="color:#8fd2ff;border-bottom:1px solid rgba(143,210,255,.4)">@benzperfum.jo</a> · <a href="https://mrbenzjo.com/" target="_blank" rel="noopener" style="color:#8fd2ff;border-bottom:1px solid rgba(143,210,255,.4)">mrbenzjo.com</a></p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <a class="next reveal" href="../alkabeda/">
+    <div><span>Next project</span><b>Al Kabeda</b></div>
+    <i aria-hidden="true">→</i>
+  </a>
+  <div class="p-foot">
+    <span>Fatama Ramadan · Cairo</span>
+    <span><a href="mailto:fatimaramadan0069@gmail.com">Email</a> · <a href="https://wa.me/201122433480">WhatsApp</a></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar');
+  function onScroll(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';}
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+})();
+</script>
+</body>
+</html>
