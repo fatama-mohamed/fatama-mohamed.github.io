@@ -45,22 +45,27 @@ img{max-width:100%;height:auto}
   font-size:13px;padding:9px 14px;border-radius:999px;margin-inline-start:auto}
 .nav .cta svg{width:16px;height:16px;fill:currentColor}
 @media(min-width:600px){.nav .cta{margin-inline-start:0}}
-@media(min-width:600px){.hero .wrap{padding-bottom:128px}}
 
 /* hero */
-.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
-.hero .bg{position:absolute;inset:0;z-index:0}
-.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
-.hero .bg::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(5,10,10,.66) 0%,rgba(5,10,10,.20) 24%,rgba(5,10,10,.74) 60%,#050a0a 96%)}
-.hero .wrap{position:relative;z-index:2;padding-bottom:112px}
-.hero .mark{width:150px;height:auto;margin:0 0 4px;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
-h1{font-size:clamp(46px,14vw,92px);line-height:.9;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
+.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:min(88svh,680px);
+  overflow:hidden;isolation:isolate;
+  background:radial-gradient(80% 60% at 88% 18%,rgba(0,192,192,.20),transparent 70%),var(--ink)}
+.hero .ph{position:relative;grid-column:2;line-height:0;min-height:100%}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:center 24%}
+.hero .ph::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(5,10,10,0) 46%,rgba(5,10,10,.72) 84%,var(--ink) 100%),
+             linear-gradient(0deg,rgba(5,10,10,.62),transparent 32%)}
+.hero .txt{grid-column:1;position:relative;z-index:2;display:flex;flex-direction:column;
+  justify-content:center;gap:10px;padding:24px 14px 30px 10px}
+.hero .strip{display:none}
+@media(min-width:600px){.hero .strip{display:flex}}
+.hero .mark{width:clamp(84px,23vw,150px);height:auto;margin:0;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
+h1{font-size:clamp(31px,10.4vw,84px);line-height:.92;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
 h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgba(0,192,192,.45)}
-.lead{font-size:clamp(16px,4.4vw,20px);font-weight:600;margin:10px 0 0;max-width:24ch;color:#dbe7e5}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 22px;border-radius:999px;
-  font-weight:800;font-size:15.5px;border:1px solid transparent;font-family:inherit;transition:transform .15s,box-shadow .2s}
+.lead{font-size:clamp(12.5px,3.3vw,20px);font-weight:600;margin:0;max-width:22ch;color:#dbe7e5}
+.cta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:999px;
+  font-weight:800;font-size:14px;border:1px solid transparent;font-family:inherit;transition:transform .15s,box-shadow .2s}
 .btn svg{width:19px;height:19px;fill:currentColor;flex:none}
 .btn.pill{background:linear-gradient(180deg,#3ee0e0,#00b0b0);color:#03211f;
   box-shadow:0 8px 26px rgba(0,192,192,.38),0 0 44px rgba(0,192,192,.28),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -84,7 +89,7 @@ h1 em{font-style:normal;color:var(--teal);display:block;text-shadow:0 0 34px rgb
 
 /* wave */
 .wave{margin:14px 0 0;line-height:0}
-.wave svg{width:100%;height:64px}
+.wave svg{width:100%;height:86px;filter:drop-shadow(0 0 18px rgba(0,192,192,.55))}
 
 /* sections */
 .sec{position:relative;padding:40px 0}
@@ -120,9 +125,11 @@ h2 span{color:var(--teal);text-shadow:0 0 28px rgba(0,192,192,.4)}
 
 /* about */
 .about .panel{display:grid;gap:16px;align-items:center}
-@media(min-width:600px){.about .panel{grid-template-columns:1.25fr .75fr}}
+@media(min-width:600px){.about .panel{grid-template-columns:1fr .85fr}}
+.about .ab-ph{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 34px rgba(0,192,192,.16)}
+.about .ab-ph img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .about p{margin:10px 0 0;color:var(--dim);font-size:14.5px;line-height:1.65}
-.tooth{justify-self:center;width:130px;height:130px;filter:drop-shadow(0 0 22px rgba(0,192,192,.6))}
+.tooth{width:74px;height:74px;margin:14px 0 0;filter:drop-shadow(0 0 22px rgba(0,192,192,.6))}
 .tooth path{fill:none;stroke:var(--teal-lt);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .about .btn{margin-top:14px}
 
@@ -166,6 +173,10 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
 <style>
 /* before / after */
 .ba{margin-top:18px}
+.bah{display:grid;gap:14px;align-items:center}
+@media(min-width:600px){.bah{grid-template-columns:1fr 1.15fr}}
+.bah-txt h2{font-size:clamp(26px,7.6vw,42px)}
+.swoosh{width:150px;height:auto;margin:10px 0 0;filter:drop-shadow(0 0 12px rgba(0,192,192,.6))}
 .ba .track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 0 4px}
 .ba .track::-webkit-scrollbar{display:none}
 .ba .slide{flex:0 0 100%;scroll-snap-align:center;scroll-margin:0}
@@ -201,23 +212,26 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
   </a>
 </div></nav>
 
-<header class="hero" id="top"><div class="wrap">
-  <div class="bg"><img src="img/hero.jpg" alt="امرأة تبتسم في عيادة أسنان" width="1100" height="825" fetchpriority="high" decoding="async"></div>
-  <img class="mark" src="img/logo.png" alt="لُمعة — شعار عيادة أسنان" width="420" height="287">
-  <h1>ضحكة<em>تفرق.</em></h1>
-  <p class="lead">أسنان مرتبة، وموعد يحترم وقتك.</p>
-  <div class="cta">
-    <a class="btn pill" href="https://wa.me/962795142412">
-      <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3.5V7M16 3.5V7"/><path d="M8 14h3"/></svg>
-      احجز موعدك الآن
-    </a>
-    <a class="btn ghost" href="#treat">العلاجات</a>
+<header class="hero" id="top">
+  <div class="txt">
+    <img class="mark" src="img/logo.png" alt="لُمعة — شعار عيادة أسنان" width="420" height="287">
+    <h1>ضحكة<em>تفرق.</em></h1>
+    <p class="lead">أسنان مرتبة، وموعد بيحتسم</p>
+    <div class="cta">
+      <a class="btn pill" href="https://wa.me/962795142412">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3.5V7M16 3.5V7"/><path d="M8 14h3"/></svg>
+        احجز موعدك الآن
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;width:13px;height:13px"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+      <a class="btn ghost" href="#treat">العلاجات</a>
+    </div>
+    <div class="strip">
+      <span><b></b>عمّان — عبدون</span>
+      <span><b></b>الأحد – الخميس، ١٠ص – ٧م</span>
+    </div>
   </div>
-  <div class="strip">
-    <span><b></b>عمّان — عبدون</span>
-    <span><b></b>الأحد – الخميس، ١٠ص – ٧م</span>
-  </div>
-</div></header>
+  <div class="ph"><img src="img/hero.jpg" alt="امرأة تبتسم في عيادة أسنان" width="1100" height="825" fetchpriority="high" decoding="async"></div>
+</header>
 
 <section class="icons"><div class="wrap"><div class="row">
   <div class="c">
@@ -234,9 +248,10 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
   </div>
 </div></div></section>
 
-<div class="wave"><svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 62C240 20 420 20 720 44S1200 78 1440 34V90H0Z" fill="rgba(0,192,192,.10)"/>
-  <path d="M0 62C240 20 420 20 720 44S1200 78 1440 34" fill="none" stroke="#00c0c0" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+<div class="wave"><svg viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5ff0f0"/><stop offset="1" stop-color="#00a6a6"/></linearGradient></defs>
+  <path d="M0 62C240 16 480 16 720 46S1200 92 1440 40" fill="none" stroke="url(#wg)" stroke-width="24" stroke-linecap="round" opacity=".95"/>
 </svg></div>
 
 <section class="sec" id="why"><div class="wrap">
@@ -261,8 +276,12 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
 </div></section>
 
 <section class="sec ba" id="results"><div class="wrap">
-  <h2>ابتسامات تتغير <span>مع لُمعة</span></h2>
-  <p class="lede2">نتائج حقيقية .. لابتسامة أجمل</p>
+  <div class="bah">
+  <div class="bah-txt">
+    <h2>ابتسامات تتغير <span>مع لُمعة</span></h2>
+    <p class="lede2">نتائج حقيقية .. لابتسامة أجمل</p>
+    <svg class="swoosh" viewBox="0 0 200 22" aria-hidden="true"><path d="M4 16C48 4 122 3 196 11" fill="none" stroke="#00c0c0" stroke-width="4" stroke-linecap="round"/></svg>
+  </div>
   <div class="track">
     <div class="slide">
       <div class="pair">
@@ -278,6 +297,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
         <span class="handle"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
       </div>
     </div>
+  </div>
   </div>
   <div class="dots"><a class="on" href="#results" aria-label="الحالة الأولى"></a><a href="#results" aria-label="الحالة الثانية"></a></div>
 </div></section>
@@ -325,6 +345,7 @@ footer .base{margin-top:22px;padding-top:15px;border-top:1px solid rgba(0,192,19
 </div></section>
 
 <section class="sec about" id="about"><div class="wrap"><div class="panel">
+  <div class="ab-ph"><img src="img/room.jpg" alt="غرفة علاج في العيادة" width="889" height="667" loading="lazy" decoding="async"></div>
   <div>
     <h2>عن <span>العيادة</span></h2>
     <p>في لُمعة، كل حالة تبدأ بتشخيص واضح وخطة مكتوبة تعرفها قبل ما نبدأ. أحدث الأجهزة، فريق متخصص، وتعقيم صارم — عشان تطلع بابتسامة تفرق.</p>
