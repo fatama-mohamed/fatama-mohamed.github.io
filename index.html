@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fatama Ramadan — content creator and video editor</title>
-<meta name="description" content="Video editing, websites and social pages for small businesses. Reels, explainers and product films, cut and finished by Fatama Ramadan.">
+<title>Fatama Ramadan — content creator, video editor, AI video</title>
+<meta name="description" content="Video editing, AI video, social pages and store builds for small businesses. Reels, product films and page content, made and finished by Fatama Ramadan.">
 <meta name="theme-color" content="#fbf8f4">
 <link rel="stylesheet" href="preview/style.css?v=11">
 <style>
@@ -27,6 +27,87 @@
 .hero-e .esvc{margin:10px 0 0;font-size:13px;letter-spacing:.03em;color:var(--ink-soft);opacity:.85}
 .intro-block{padding:24px 0 30px}
 .intro-block .punch{margin:12px 0 0}
+
+/* what I do: typographic index under the hero */
+.what{padding:20px 0 0}
+.what .wrap{border-top:2px solid var(--ink);padding-top:12px}
+.what .k{margin:0 0 4px}
+.what-list{display:grid;margin:0}
+.what-list li{display:grid;grid-template-columns:28px 1fr;gap:1px 10px;padding:11px 0;border-bottom:1px solid rgba(28,23,25,.18)}
+.what-list .n{font-family:"Aime",Georgia,serif;font-weight:800;font-size:11.5px;letter-spacing:.08em;color:var(--ink-soft);padding-top:7px}
+.what-list h3{font-family:"Aime",Georgia,serif;font-weight:800;font-size:23px;line-height:1.05;letter-spacing:-.02em;margin:0}
+.what-list p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--ink-soft);grid-column:2}
+@media(min-width:760px){
+  .what{padding:26px 0 0}
+  .what-list li{grid-template-columns:36px 240px 1fr;align-items:baseline;padding:13px 0}
+  .what-list .n{padding-top:0;font-size:12px}
+  .what-list h3{font-size:27px}
+  .what-list p{grid-column:3;margin:0;font-size:15px}
+}
+
+/* AI video: its own blue-black world, after the warm video block */
+.ai{margin:0;border-top:1px solid rgba(246,241,234,.14);background:#08111f;color:#eaf2f8;padding:34px 0 42px}
+.ai .k{color:#8fa6bd}
+.ai .sec-lede{color:#b7c8d8}
+.ai .h2{color:#f4f9fd}
+.ai .h2.u{background-image:linear-gradient(transparent 78%,rgba(79,184,255,.3) 78%)}
+.ai-lead{display:grid;margin:18px 0 0;color:inherit;border:1px solid rgba(160,200,235,.22);border-radius:18px;overflow:hidden;background:#0b1a2b;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
+.ai-lead:hover{transform:translateY(-3px);border-color:rgba(160,200,235,.5);box-shadow:0 26px 44px -30px #000}
+.ai-art{position:relative;aspect-ratio:16/11;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(120% 110% at 25% 0%,#14466b 0%,#071522 68%);overflow:hidden}
+.ai-art:after{content:"";position:absolute;inset:0;background:radial-gradient(58% 58% at 82% 92%,rgba(79,184,255,.3),transparent 70%);pointer-events:none}
+.ai-art b{position:relative;z-index:1;font-family:"Aime",Georgia,serif;font-weight:800;font-size:clamp(36px,11.6vw,60px);line-height:.88;letter-spacing:.02em;color:#fff;text-shadow:0 4px 30px rgba(6,18,30,.9)}
+.ai-art b.b2{color:#4fb8ff}
+.ai-art em{position:relative;z-index:1;margin-top:12px;font-style:normal;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:rgba(234,242,248,.6)}
+.ai-tag{position:absolute;z-index:2;top:12px;left:12px;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#a8dcff;background:rgba(79,184,255,.14);border:1px solid rgba(79,184,255,.4);border-radius:999px;padding:4px 9px}
+.ai-copy{padding:18px 16px 20px}
+.ai-copy .k2{font-family:"Aime",Georgia,serif;font-weight:800;font-size:12px;letter-spacing:.1em;color:#4fb8ff}
+.ai-copy h3{font-family:"Aime",Georgia,serif;font-weight:800;font-size:27px;line-height:1.05;letter-spacing:-.01em;margin:2px 0 6px;color:#fff}
+.ai-copy p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#b7c8d8}
+.ai .facts li{border-color:rgba(160,200,235,.3);color:#dbe8f2}
+.ai .go{color:#4fb8ff}
+.ai-second{display:block;margin:12px 0 0;padding:15px 16px 16px;color:inherit;border:1px solid rgba(160,200,235,.2);border-radius:16px;background:rgba(255,255,255,.03);transition:border-color .25s,transform .25s var(--ease)}
+.ai-second:hover{border-color:rgba(160,200,235,.45);transform:translateY(-2px)}
+.ai-second .row{display:grid;grid-template-columns:26px 1fr;gap:10px}
+.ai-second .k2{font-family:"Aime",Georgia,serif;font-weight:800;font-size:12px;color:#4fb8ff;padding-top:3px}
+.ai-second h3{font-family:"Aime",Georgia,serif;font-weight:800;font-size:21px;line-height:1.1;margin:0 0 4px;color:#fff}
+.ai-second p{margin:0;font-size:14px;line-height:1.5;color:#b7c8d8}
+.ai-second .facts{margin:11px 0 0}
+.ai-second .go{margin-top:10px;display:inline-flex}
+.ai-steps{display:grid;margin:20px 0 0;padding:0;border-top:1px solid rgba(160,200,235,.2)}
+.ai-steps li{display:grid;grid-template-columns:28px 1fr;gap:1px 10px;padding:13px 0;border-bottom:1px solid rgba(160,200,235,.14)}
+.ai-steps b{font-family:"Aime",Georgia,serif;font-weight:800;font-size:11.5px;letter-spacing:.06em;color:#4fb8ff;padding-top:5px}
+.ai-steps h3{font-size:16.5px;font-weight:600;margin:0 0 3px;color:#fff}
+.ai-steps p{margin:0;font-size:14px;line-height:1.5;color:#a9bccd;grid-column:2}
+@media(min-width:860px){
+  .ai{padding:40px 0 48px}
+  .ai-lead{grid-template-columns:1.02fr 1fr;align-items:stretch}
+  .ai-art{aspect-ratio:auto;min-height:330px}
+  .ai-copy{padding:26px 28px;align-self:center}
+  .ai-steps{grid-template-columns:repeat(3,1fr);gap:0 24px;border-top:none;margin-top:26px}
+  .ai-steps li{grid-template-columns:1fr;border-bottom:none;border-top:1px solid rgba(160,200,235,.2);padding:12px 0 0}
+  .ai-steps b{padding-top:0}
+  .ai-steps p{grid-column:1}
+}
+
+/* social pages */
+.pgrid{display:grid;gap:14px;margin:18px 0 0}
+.page-card{display:flex;flex-direction:column;border:var(--line);border-radius:var(--r1);background:rgba(255,255,255,.66);overflow:hidden}
+.pc-media{display:grid;gap:2px;background:var(--ink);border-bottom:var(--line);overflow:hidden}
+.pc-media.three{grid-template-columns:repeat(3,1fr)}
+.pc-media img{width:100%;height:auto;object-fit:cover;display:block}
+.pc-media.three img{aspect-ratio:3/4}
+.pc-media.one img{aspect-ratio:16/9}
+.pc-b{display:flex;flex-direction:column;gap:10px;padding:16px;flex:1}
+.pc-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pc-top h3{font-family:"Aime",Georgia,serif;font-weight:800;font-size:23px;letter-spacing:-.01em;margin:0}
+.pc-top span{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.pc-b p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink-soft)}
+.pc-list{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.pc-list li{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid rgba(28,23,25,.3);color:var(--ink)}
+.pc-b .go{color:var(--purple);margin-top:auto;padding-top:2px}
+.soc-posts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.soc-posts img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:var(--line)}
+@media(min-width:860px){.pgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -38,6 +119,8 @@
     <a class="nav-logo" href="/">Fatama</a>
     <div class="nav-links">
       <a href="#video">Video</a>
+      <a href="#ai">AI</a>
+      <a href="#social">Social</a>
       <a href="#web">Web</a>
       <a class="m-hide" href="#experience">Experience</a>
       <a class="m-hide" href="#skills">Skills</a>
@@ -58,17 +141,30 @@
     <div class="hero-copy">
       <p class="erole">Content Creator &amp; Video Editor</p>
       <h1 class="ename" aria-label="Fatama Ramadan"><span class="nw">Fatama</span> <span class="nw">Ramadan</span></h1>
-      <p class="esvc">Video editing · Social design · Reels · Pages</p>
+      <p class="esvc">Video editing · AI video · Social pages · Stores</p>
     </div>
   </div>
 </header>
+
+<section class="what" id="what">
+  <div class="wrap">
+    <span class="k">What I do</span>
+    <ul class="what-list">
+      <li class="reveal" style="--i:0"><span class="n">01</span><h3>Video editing</h3><p>Reels, product films and explainers: the hook, the cut, the sound, the logo.</p></li>
+      <li class="reveal" style="--i:1"><span class="n">02</span><h3>AI video</h3><p>Stills in ChatGPT, motion in Kling and Veo, cut into an ad.</p></li>
+      <li class="reveal" style="--i:2"><span class="n">03</span><h3>Social pages</h3><p>A post every day: the photos, the Arabic caption, the offer, the replies.</p></li>
+      <li class="reveal" style="--i:3"><span class="n">04</span><h3>Post design</h3><p>Offer cards, campaign graphics, box mockups.</p></li>
+      <li class="reveal" style="--i:4"><span class="n">05</span><h3>Store builds</h3><p>WooCommerce and Shopify, from an empty shop to live.</p></li>
+    </ul>
+  </div>
+</section>
 
 <section class="intro-block">
   <div class="wrap">
     <p class="kicker"><span class="dot"></span> Selected work</p>
     <p class="punch">I make brands look like they mean it.</p>
       
-    <p class="lede">Since 2023 I've cut the reels, built the stores and run the pages, for Alkabeda, planSee, Unex and Belyax. One person, from the first idea to the final frame.</p>
+    <p class="lede">Since 2023 I've cut the reels, made the AI ads, built the stores and run the pages, for Alkabeda, planSee, Unex and Belyax. One person, from the first idea to the final frame.</p>
       
     <a class="cue" href="#video"><span>See the work</span><i aria-hidden="true"></i></a>
   </div>
@@ -76,8 +172,8 @@
 
 <div class="marquee" aria-hidden="true">
   <div class="mq-track">
-    <span>Video editing <i>✳</i> Reels <i>✳</i> Social pages <i>✳</i> Websites <i>✳</i> Motion <i>✳</i> planSee <i>✳</i> UNEX <i>✳</i> Al Kabeda <i>✳</i></span>
-    <span>Video editing <i>✳</i> Reels <i>✳</i> Social pages <i>✳</i> Websites <i>✳</i> Motion <i>✳</i> planSee <i>✳</i> UNEX <i>✳</i> Al Kabeda <i>✳</i></span>
+    <span>Video editing <i>✳</i> AI video <i>✳</i> Social pages <i>✳</i> Post design <i>✳</i> Websites <i>✳</i> Stores <i>✳</i> Reels <i>✳</i> planSee <i>✳</i> UNEX <i>✳</i> Al Kabeda <i>✳</i></span>
+    <span>Video editing <i>✳</i> AI video <i>✳</i> Social pages <i>✳</i> Post design <i>✳</i> Websites <i>✳</i> Stores <i>✳</i> Reels <i>✳</i> planSee <i>✳</i> UNEX <i>✳</i> Al Kabeda <i>✳</i></span>
   </div>
 </div>
 
@@ -118,26 +214,102 @@
           <span class="go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
-      <a class="proj reveal" href="work/benz/" style="--i:2">
-        <div class="pm">
-          <div class="poster" style="background:radial-gradient(120% 120% at 20% 0%,#123c5c 0%,#071522 72%)"><b style="color:#4fb8ff">BENZ SUMMER</b><em>AI cartoon · Jordan</em></div>
-          <span class="no">03</span>
-        </div>
-        <div class="pb">
-          <h3>BENZ Summer</h3>
-          <p>A perfume bottle with a personality: a 31-second cartoon ad for a Jordanian fragrance, built from AI stills and motion.</p>
-          <ul class="facts"><li>AI cartoon</li><li>Vertical ad</li><li>Jordanian Arabic</li></ul>
-          <span class="go">Open project <i aria-hidden="true">→</i></span>
-        </div>
-      </a>
     </div>
+  </div>
+</section>
+
+<section class="dark ai" id="ai">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="k">02 / AI video</span>
+      <h2 class="h2 u">AI video</h2>
+      <p class="sec-lede">Films that would need a studio, made without one. I write the shots, generate the stills and the motion, then cut it like anything else: sound, text, logo.</p>
+    </div>
+
+    <a class="ai-lead reveal" href="work/benz/">
+      <div class="ai-art">
+        <span class="ai-tag">AI cartoon · 31 sec</span>
+        <b>BENZ</b>
+        <b class="b2">SUMMER</b>
+        <em>MrBenz · Jordan</em>
+      </div>
+      <div class="ai-copy">
+        <span class="k2">01</span>
+        <h3>BENZ Summer</h3>
+        <p>A perfume bottle with a personality. A 31-second cartoon ad for a Jordanian fragrance: the stills generated, the motion generated, the bottle speaking Jordanian Arabic.</p>
+        <ul class="facts"><li>AI cartoon</li><li>Vertical ad</li><li>Jordanian Arabic</li></ul>
+        <span class="go">Open project <i aria-hidden="true">→</i></span>
+      </div>
+    </a>
+
+    <a class="ai-second reveal" href="work/alkabeda/">
+      <div class="row">
+        <span class="k2">02</span>
+        <div>
+          <h3>KNOX, Black Friday</h3>
+          <p>AI stills and AI clips cut into a product ad: the flavours as separate cards, the offer on screen from the first second, a sound landing on every reveal.</p>
+          <ul class="facts"><li>Product ad</li><li>AI stills and clips</li><li>Black Friday offer</li></ul>
+        </div>
+      </div>
+      <span class="go">See it on Al Kabeda <i aria-hidden="true">→</i></span>
+    </a>
+
+    <ol class="ai-steps">
+      <li class="reveal" style="--i:0"><b>01</b><h3>Stills</h3><p>Every shot is written and generated first, in ChatGPT, with the character locked so it doesn't change from frame to frame.</p></li>
+      <li class="reveal" style="--i:1"><b>02</b><h3>Motion</h3><p>Each still becomes a clip in Kling or Veo, one shot at a time, so the whole thing cuts together.</p></li>
+      <li class="reveal" style="--i:2"><b>03</b><h3>The cut</h3><p>Then it is a normal edit: pace, sound, the one line on screen, the logo at the end.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="social">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="k">03 / Social pages</span>
+      <h2 class="h2 u">Social pages</h2>
+      <p class="sec-lede">I run the pages, not just the posts: what goes up each day, the caption under it, the offer, and the replies.</p>
+    </div>
+    <div class="pgrid">
+      <article class="page-card reveal" style="--i:0">
+        <div class="pc-media three">
+          <img src="preview/img/unex-1.jpg" alt="UNEX look: light-blue denim hoodie, white tee and tan trousers" width="780" height="1132" loading="lazy">
+          <img src="preview/img/unex-2.jpg" alt="The same UNEX look, three-quarter angle" width="780" height="1072" loading="lazy">
+          <img src="preview/img/unex-3.jpg" alt="The same UNEX look, from the back" width="780" height="1127" loading="lazy">
+        </div>
+        <div class="pc-b">
+          <div class="pc-top"><h3>UNEX</h3><span>Facebook · Instagram</span></div>
+          <p>Streetwear, posting every day. One look, three photos, one Arabic caption, and the offer reels cut for the same day.</p>
+          <ul class="pc-list"><li>A post every day</li><li>Three photos a post</li><li>Arabic captions</li><li>Offer reels</li><li>Customer replies</li></ul>
+          <a class="go" href="work/unex/">Open project <i aria-hidden="true">→</i></a>
+        </div>
+      </article>
+      <article class="page-card reveal" style="--i:1">
+        <div class="pc-media one">
+          <img src="preview/img/alkabeda-1.jpg" alt="Frame from the Al Kabeda leopard teaser: a leopard's eye lit by a spark" width="640" height="1136" loading="lazy" style="object-position:50% 34%">
+        </div>
+        <div class="pc-b">
+          <div class="pc-top"><h3>Al Kabeda</h3><span>Facebook · Instagram · TikTok</span></div>
+          <p>Wholesale groceries and sweets, Johannesburg. The pages set up from nothing, then the intro film, the product posts and the KNOX offer.</p>
+          <ul class="pc-list"><li>Page setup</li><li>Product and offer posts</li><li>English and Arabic captions</li><li>Reels</li></ul>
+          <a class="go" href="work/alkabeda/">Open project <i aria-hidden="true">→</i></a>
+        </div>
+      </article>
+    </div>
+    <!-- Room for the three best posts she is sending: add the files to preview/img/ and uncomment this strip.
+         Nothing is shown on the page until they are in.
+    <div class="soc-posts">
+      <img src="preview/img/post-1.jpg" alt="Post from her pages" loading="lazy">
+      <img src="preview/img/post-2.jpg" alt="Post from her pages" loading="lazy">
+      <img src="preview/img/post-3.jpg" alt="Post from her pages" loading="lazy">
+    </div>
+    -->
   </div>
 </section>
 
 <section class="sec" id="web">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="k">02 / Websites</span>
+      <span class="k">04 / Websites</span>
       <h2 class="h2 u">Websites</h2>
       <p class="sec-lede">Shops and small apps. Built, styled and kept running.</p>
     </div>
@@ -193,7 +365,7 @@
 <section class="sec" id="experience">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="k">03 / Experience</span>
+      <span class="k">05 / Experience</span>
       <h2 class="h2 u">Experience</h2>
     </div>
     <ul class="xp reveal">
@@ -224,7 +396,7 @@
 <section class="sec" id="skills">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="k">04 / Skills</span>
+      <span class="k">06 / Skills</span>
       <h2 class="h2 u">Skills</h2>
     </div>
     <div class="skills">
