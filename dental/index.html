@@ -47,14 +47,13 @@ img{max-width:100%;height:auto}
 @media(min-width:600px){.nav .cta{margin-inline-start:0}}
 
 /* hero */
-.hero{position:relative;overflow:hidden;isolation:isolate;min-height:640px;background:var(--ink)}
-.hero .ph{position:absolute;inset:0;z-index:0;line-height:0}
-.hero .ph picture{display:block;width:100%;height:100%}
-.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:var(--ink)}
+.hero .ph{position:relative;height:84vw;max-height:430px;line-height:0}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:16% 24%}
 .hero .ph::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(5,10,10,.30) 0%,rgba(5,10,10,.02) 24%,rgba(5,10,10,.34) 52%,rgba(5,10,10,.90) 76%,var(--ink) 94%)}
-.hero .hwrap{position:relative;z-index:2;min-height:640px;display:flex;align-items:flex-end}
-.hero .txt{display:flex;flex-direction:column;gap:8px;padding:0 0 28px;width:100%}
+  background:linear-gradient(180deg,rgba(5,10,10,.22) 0%,rgba(5,10,10,0) 26%,rgba(5,10,10,.30) 62%,rgba(5,10,10,.80) 86%,var(--ink) 100%)}
+.hero .hwrap{position:relative;z-index:2;margin-top:-46px}
+.hero .txt{display:flex;flex-direction:column;gap:8px;padding:0 0 22px;width:100%}
 .hero .txt .btn{padding:10px 9px;font-size:12.5px;white-space:nowrap;gap:5px}
 .hero .txt .btn svg{width:15px;height:15px}
 .hero .strip{display:none}
@@ -62,9 +61,10 @@ img{max-width:100%;height:auto}
 .hero .mark{width:clamp(60px,17vw,132px);height:auto;margin:0;filter:drop-shadow(0 0 18px rgba(0,192,192,.5))}
 @media(min-width:760px){
   .hero{min-height:620px}
+  .hero .ph{position:absolute;inset:0;height:auto;max-height:none}
   .hero .ph img{object-position:0% 34%}
   .hero .ph::after{background:linear-gradient(90deg,rgba(5,10,10,0) 30%,rgba(5,10,10,.18) 44%,rgba(5,10,10,.70) 57%,rgba(5,10,10,.95) 66%,var(--ink) 78%)}
-  .hero .hwrap{min-height:620px;align-items:center}
+  .hero .hwrap{min-height:620px;margin-top:0;display:flex;align-items:center}
   .hero .txt{width:46%;margin-inline-start:auto;padding:60px 0 44px}
 }
 h1{font-size:clamp(25px,8.2vw,78px);line-height:.92;letter-spacing:-.03em;font-weight:800;margin:8px 0 0}
@@ -251,8 +251,7 @@ footer .emg{margin:7px 0 0;font-size:12.5px;color:var(--dim)}
     </div>
   </div></div>
   <div class="ph"><picture>
-    <source media="(min-width:760px)" srcset="img/hero-wide.jpg">
-    <img src="img/hero-hijab.jpg?v=3" alt="امرأة تبتسم في عيادة أسنان" width="720" height="900" fetchpriority="high" decoding="async">
+    <img src="img/hero-wide.jpg?v=2" alt="امرأة تبتسم في عيادة أسنان" width="1500" height="860" fetchpriority="high" decoding="async">
   </picture></div>
 </header>
 
