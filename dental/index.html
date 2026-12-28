@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لُمعة — عيادة أسنان | مفهوم تصميم</title>
+<meta name="description" content="مفهوم تصميم لموقع عيادة أسنان: عربي أولاً، تصميم من تنفيذ فاطمة رمضان.">
+<meta name="theme-color" content="#0c0e0d">
+<style>
+:root{
+  --ink:#0c0e0d; --ink-2:#141817; --paper:#f4f2ec; --mint:#12e0a5; --dim:#9aa39f;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ar:"SF Arabic","Geeza Pro","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--ar);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
+.k{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;
+  background:var(--mint);color:var(--ink);padding:5px 11px;border-radius:3px;transform:rotate(-1.4deg)}
+.note{font-size:12px;color:var(--dim);margin:14px 0 0}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(12,14,13,.86);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(244,242,236,.12)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brand i{font-style:normal;color:var(--mint)}
+.brand u{font-size:9px;letter-spacing:.3em;color:var(--dim);text-decoration:none}
+.lang{font-size:12px;font-weight:700;letter-spacing:.08em;border:1px solid rgba(244,242,236,.28);
+  background:none;color:var(--paper);border-radius:999px;padding:6px 12px;cursor:pointer}
+.lang:hover{border-color:var(--mint);color:var(--mint)}
+
+/* hero */
+.hero{padding:34px 0 30px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:auto -20% -40% -20%;height:60%;
+  background:radial-gradient(60% 60% at 50% 0,rgba(18,224,165,.16),transparent 70%);pointer-events:none}
+.h1{font-size:clamp(58px,20vw,120px);line-height:.86;letter-spacing:-.03em;font-weight:800;margin:16px 0 0}
+.h1 em{font-style:normal;color:var(--mint);display:block}
+.lead{font-size:clamp(18px,5.2vw,24px);line-height:1.35;font-weight:600;margin:16px 0 0;max-width:20ch}
+.sub{color:var(--dim);margin:12px 0 0;max-width:32ch;font-size:15px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;font-weight:700;font-size:15px;
+  border:1px solid transparent;transition:transform .25s var(--ease),background .25s,color .25s}
+.btn.solid{background:var(--mint);color:var(--ink)}
+.btn.ghost{border-color:rgba(244,242,236,.3)}
+.btn:hover{transform:translateY(-2px)}
+
+/* ticker */
+.tick{border-top:1px solid rgba(244,242,236,.14);border-bottom:1px solid rgba(244,242,236,.14);
+  overflow:hidden;padding:10px 0;background:var(--ink-2)}
+.tick div{display:flex;gap:26px;white-space:nowrap;animation:slide 26s linear infinite;font-weight:700;
+  font-size:13px;letter-spacing:.06em;color:var(--dim)}
+.tick b{color:var(--mint);font-weight:700}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* sections */
+.sec{padding:46px 0 10px}
+.sec h2{font-size:clamp(30px,9vw,52px);line-height:.95;letter-spacing:-.02em;margin:10px 0 0;font-weight:800}
+.sec h2 span{color:var(--mint)}
+.sec p.lede{color:var(--dim);margin:12px 0 0;max-width:34ch}
+
+.grid{display:grid;gap:12px;margin:24px 0 0}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.card{border:1px solid rgba(244,242,236,.16);border-radius:16px;padding:18px;background:var(--ink-2);
+  transition:border-color .3s,transform .3s var(--ease)}
+.card:hover{border-color:rgba(18,224,165,.6);transform:translateY(-3px)}
+.card h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.card p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.card .n{font-size:11px;font-weight:700;color:var(--mint);letter-spacing:.14em}
+
+/* why */
+.why{display:grid;gap:18px;margin:26px 0 0}
+@media(min-width:560px){.why{grid-template-columns:1fr 1fr}}
+.why div{border-top:2px solid var(--mint);padding-top:12px}
+.why b{display:block;font-size:17px;margin-bottom:4px}
+.why p{margin:0;color:var(--dim);font-size:14px}
+
+/* doctors */
+.docs{display:flex;gap:14px;overflow-x:auto;padding:22px 0 8px;scroll-snap-type:x mandatory}
+.doc{flex:0 0 190px;scroll-snap-align:start}
+.av{width:100%;aspect-ratio:1/1;border-radius:18px;background:var(--ink-2);border:1px solid rgba(244,242,236,.16);
+  position:relative;overflow:hidden}
+.av:before,.av:after{content:"";position:absolute;border-radius:50%}
+.av:before{width:58%;height:58%;left:21%;top:16%;background:linear-gradient(160deg,rgba(18,224,165,.9),rgba(18,224,165,.25))}
+.av:after{width:74%;height:34%;left:13%;bottom:-8%;background:rgba(244,242,236,.14)}
+.doc b{display:block;margin:10px 0 0;font-size:15px}
+.doc span{color:var(--dim);font-size:12.5px}
+
+/* booking */
+.book{margin:46px 0 0;background:var(--mint);color:var(--ink);border-radius:22px;padding:26px 20px}
+.book h2{font-size:clamp(28px,8.4vw,44px);line-height:.95;margin:0;font-weight:800;letter-spacing:-.02em}
+.book p{margin:10px 0 0;font-size:14.5px;max-width:30ch}
+.form{display:grid;gap:10px;margin:18px 0 0}
+@media(min-width:560px){.form{grid-template-columns:1fr 1fr}}
+.field{background:rgba(12,14,13,.08);border:1px solid rgba(12,14,13,.25);border-radius:12px;padding:12px 14px;
+  font-family:inherit;font-size:14px;color:var(--ink);width:100%}
+.field::placeholder{color:rgba(12,14,13,.55)}
+.form .btn{grid-column:1/-1;background:var(--ink);color:var(--paper);justify-content:center}
+.formnote{grid-column:1/-1;font-size:12px;color:rgba(12,14,13,.7);margin:2px 0 0}
+
+/* contact */
+.contact{display:grid;gap:14px;margin:24px 0 0}
+@media(min-width:560px){.contact{grid-template-columns:1fr 1fr}}
+.contact div{border:1px dashed rgba(244,242,236,.3);border-radius:14px;padding:16px}
+.contact b{display:block;font-size:13px;letter-spacing:.1em;color:var(--mint);margin-bottom:6px}
+.contact p{margin:0;color:var(--dim);font-size:14px}
+
+footer{border-top:1px solid rgba(244,242,236,.14);margin-top:50px;padding:24px 0 40px;color:var(--dim);font-size:12.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+footer a{color:var(--mint)}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .tick div{animation:none}.reveal{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <div class="brand"><i>◆</i> <span data-ar="لُمعة" data-en="Lum'a">لُمعة</span> <u data-ar="عيادة أسنان" data-en="DENTAL">عيادة أسنان</u></div>
+  <button class="lang" id="lang" type="button">EN</button>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="k" data-ar="مفهوم تصميم" data-en="DESIGN CONCEPT">مفهوم تصميم</span>
+  <h1 class="h1"><span data-ar="ضِحكة" data-en="A smile">ضِحكة</span><em data-ar="تِبان." data-en="that shows.">تِبان.</em></h1>
+  <p class="lead" data-ar="أسنان مرتّبة، شرح واضح، ومواعيد تحترم وقتك." data-en="Clean work, clear answers, appointments that respect your time.">أسنان مرتّبة، شرح واضح، ومواعيد تحترم وقتك.</p>
+  <p class="sub" data-ar="عيادة أسنان هادئة في القاهرة — تصميم موقع من الصفر، عربي أولاً." data-en="A calm dental studio in Cairo — a site designed from scratch, Arabic first.">عيادة أسنان هادئة في القاهرة — تصميم موقع من الصفر، عربي أولاً.</p>
+  <div class="cta">
+    <a class="btn solid" href="#book" data-ar="احجز معاد" data-en="Book a visit">احجز معاد</a>
+    <a class="btn ghost" href="#treat" data-ar="العلاجات" data-en="Treatments">العلاجات</a>
+  </div>
+</div></header>
+
+<div class="tick" aria-hidden="true"><div>
+  <span>تنظيف وتلميع</span><b>◆</b><span>حشو تجميلي</span><b>◆</b><span>تبييض</span><b>◆</b><span>تقويم</span><b>◆</b><span>زراعة</span><b>◆</b><span>علاج جذور</span><b>◆</b>
+  <span>تنظيف وتلميع</span><b>◆</b><span>حشو تجميلي</span><b>◆</b><span>تبييض</span><b>◆</b><span>تقويم</span><b>◆</b><span>زراعة</span><b>◆</b><span>علاج جذور</span><b>◆</b>
+</div></div>
+
+<section class="sec" id="treat"><div class="wrap">
+  <h2 class="reveal" data-ar="العلاجات <span>الستة</span>" data-en="Six <span>treatments</span>">العلاجات <span>الستة</span></h2>
+  <p class="lede reveal" data-ar="كل علاج بنبدأه بشرح، وبنسألك قبل أي خطوة." data-en="Every treatment starts with an explanation, and we ask before anything happens.">كل علاج بنبدأه بشرح، وبنسألك قبل أي خطوة.</p>
+  <div class="grid">
+    <div class="card reveal"><span class="n">01</span><h3 data-ar="تنظيف وتلميع" data-en="Clean and polish">تنظيف وتلميع</h3><p data-ar="إزالة الجير والتلميع، أول خطوة في أي خطة." data-en="Tartar removal and polish, the first step in any plan.">إزالة الجير والتلميع، أول خطوة في أي خطة.</p></div>
+    <div class="card reveal"><span class="n">02</span><h3 data-ar="حشو تجميلي" data-en="Tooth-coloured fillings">حشو تجميلي</h3><p data-ar="حشو بلون السن، من غير ما يبان." data-en="Fillings matched to the tooth, so nothing stands out.">حشو بلون السن، من غير ما يبان.</p></div>
+    <div class="card reveal"><span class="n">03</span><h3 data-ar="تبييض" data-en="Whitening">تبييض</h3><p data-ar="تبييض بالعيادة أو في البيت، حسب حالتك." data-en="In-clinic or at-home whitening, chosen for your case.">تبييض بالعيادة أو في البيت، حسب حالتك.</p></div>
+    <div class="card reveal"><span class="n">04</span><h3 data-ar="تقويم" data-en="Braces and aligners">تقويم</h3><p data-ar="تقويم معدني أو شفاف، بخطة واضحة من أول زيارة." data-en="Metal or clear, with a plan you see from the first visit.">تقويم معدني أو شفاف، بخطة واضحة من أول زيارة.</p></div>
+    <div class="card reveal"><span class="n">05</span><h3 data-ar="زراعة" data-en="Implants">زراعة</h3><p data-ar="زرعة بتقييم كامل قبل القرار." data-en="Implant work, with a full assessment before any decision.">زرعة بتقييم كامل قبل القرار.</p></div>
+    <div class="card reveal"><span class="n">06</span><h3 data-ar="علاج جذور" data-en="Root canal">علاج جذور</h3><p data-ar="بنج كامل، وجلسة واحدة في أغلب الحالات." data-en="Full anaesthetic, and usually one visit.">بنج كامل، وجلسة واحدة في أغلب الحالات.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2 class="reveal" data-ar="ليه <span>لُمعة</span>" data-en="Why <span>Lum'a</span>">ليه <span>لُمعة</span></h2>
+  <div class="why">
+    <div class="reveal"><b data-ar="مواعيد تحترم وقتك" data-en="Appointments that hold">مواعيد تحترم وقتك</b><p data-ar="ميعاد محدد، وتأخير بنعتذر عنه." data-en="A fixed slot, and an apology if we run late.">ميعاد محدد، وتأخير بنعتذر عنه.</p></div>
+    <div class="reveal"><b data-ar="تعقيم مكشوف" data-en="Sterilising out in the open">تعقيم مكشوف</b><p data-ar="الأدوات بتتفتح قدامك." data-en="Tools are opened in front of you.">الأدوات بتتفتح قدامك.</p></div>
+    <div class="reveal"><b data-ar="شرح قبل أي خطوة" data-en="Explained before anything">شرح قبل أي خطوة</b><p data-ar="تعرف بتعمل إيه وليه، وبكام، قبل ما نبدأ." data-en="You know what, why and how much before we start.">تعرف بتعمل إيه وليه، وبكام، قبل ما نبدأ.</p></div>
+    <div class="reveal"><b data-ar="متابعة بعد الزيارة" data-en="Follow-up after the visit">متابعة بعد الزيارة</b><p data-ar="رسالة بعد يومين نسأل عليك." data-en="A message two days later to check on you.">رسالة بعد يومين نسأل عليك.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2 class="reveal" data-ar="الفريق" data-en="The team">الفريق</h2>
+  <p class="lede reveal" data-ar="أماكن مخصّصة للفريق — الرسومات بديلة عن صور حقيقية." data-en="Placeholders for the team — shapes stand in for real photos.">أماكن مخصّصة للفريق — الرسومات بديلة عن صور حقيقية.</p>
+  <div class="docs">
+    <div class="doc reveal"><div class="av"></div><b data-ar="طبيبة أسنان" data-en="Dentist">طبيبة أسنان</b><span data-ar="تجميلي وترميم" data-en="Cosmetic and restorative">تجميلي وترميم</span></div>
+    <div class="doc reveal"><div class="av"></div><b data-ar="طبيب أسنان" data-en="Dentist">طبيب أسنان</b><span data-ar="تقويم" data-en="Orthodontics">تقويم</span></div>
+    <div class="doc reveal"><div class="av"></div><b data-ar="طبيب أسنان" data-en="Dentist">طبيب أسنان</b><span data-ar="زراعة وجذور" data-en="Implants and root canals">زراعة وجذور</span></div>
+    <div class="doc reveal"><div class="av"></div><b data-ar="استقبال" data-en="Front desk">استقبال</b><span data-ar="حجز ومتابعة" data-en="Booking and follow-up">حجز ومتابعة</span></div>
+  </div>
+</div></section>
+
+<section class="wrap"><div class="book reveal" id="book">
+  <h2 data-ar="احجز معادك" data-en="Book your visit">احجز معادك</h2>
+  <p data-ar="اختار العلاج والوقت اللي يناسبك، وإحنا نأكدلك." data-en="Pick the treatment and a time that suits you, and we confirm.">اختار العلاج والوقت اللي يناسبك، وإحنا نأكدلك.</p>
+  <form class="form" onsubmit="return false">
+    <input class="field" data-ar-ph="الاسم" data-en-ph="Name" placeholder="الاسم">
+    <input class="field" data-ar-ph="الموبايل" data-en-ph="Phone" placeholder="الموبايل" inputmode="tel">
+    <select class="field"><option>تنظيف وتلميع</option><option>حشو تجميلي</option><option>تبييض</option><option>تقويم</option><option>زراعة</option><option>علاج جذور</option></select>
+    <input class="field" type="date">
+    <button class="btn solid" type="submit" data-ar="ابعت الطلب" data-en="Send request">ابعت الطلب</button>
+    <p class="formnote" data-ar="نموذج للعرض بس — مش بيبعت بيانات ولا بيحجز فعلاً." data-en="A demo form only — it sends nothing and books nothing.">نموذج للعرض بس — مش بيبعت بيانات ولا بيحجز فعلاً.</p>
+  </form>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2 class="reveal" data-ar="العيادة" data-en="The clinic">العيادة</h2>
+  <div class="contact">
+    <div class="reveal"><b data-ar="العنوان" data-en="ADDRESS">العنوان</b><p data-ar="القاهرة — العنوان بيتحدد في النسخة النهائية." data-en="Cairo — the address is set in the final build.">القاهرة — العنوان بيتحدد في النسخة النهائية.</p></div>
+    <div class="reveal"><b data-ar="المواعيد" data-en="HOURS">المواعيد</b><p data-ar="السبت – الخميس، ١١ص – ٨م (نموذج)." data-en="Sat – Thu, 11am – 8pm (sample).">السبت – الخميس، ١١ص – ٨م (نموذج).</p></div>
+    <div class="reveal"><b data-ar="التليفون" data-en="PHONE">التليفون</b><p data-ar="بيتحدد في النسخة النهائية — مفيش رقم حقيقي هنا." data-en="Set in the final build — there is no real number here.">بيتحدد في النسخة النهائية — مفيش رقم حقيقي هنا.</p></div>
+    <div class="reveal"><b data-ar="الطوارئ" data-en="EMERGENCY">الطوارئ</b><p data-ar="حالة ألم شديد؟ بنحجزلك نفس اليوم (نموذج)." data-en="Severe pain? We hold same-day slots (sample).">حالة ألم شديد؟ بنحجزلك نفس اليوم (نموذج).</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span data-ar="مفهوم تصميم — عيادة خيالية، مش عيادة حقيقية." data-en="Design concept — an invented clinic, not a real one.">مفهوم تصميم — عيادة خيالية، مش عيادة حقيقية.</span>
+  <span><a href="https://fatama-mohamed.github.io/" data-ar="فاطمة رمضان" data-en="Fatama Ramadan">فاطمة رمضان</a></span>
+</div></footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('lang'), en=false;
+  btn.addEventListener('click',function(){
+    en=!en;
+    document.documentElement.lang=en?'en':'ar';
+    document.documentElement.dir=en?'ltr':'rtl';
+    document.querySelectorAll('[data-ar]').forEach(function(el){
+      el.innerHTML=en?el.getAttribute('data-en'):el.getAttribute('data-ar');
+    });
+    document.querySelectorAll('[data-ar-ph]').forEach(function(el){
+      el.placeholder=en?el.getAttribute('data-en-ph'):el.getAttribute('data-ar-ph');
+    });
+    btn.textContent=en?'ع':'EN';
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>
