@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al Kabeda Trading | Fatama Ramadan — content creator and video editor</title>
+<meta name="description" content="I built Al Kabeda's store and cut their video: the company intro, the leopard teaser, the warehouse promo and the KNOX ad.">
+<meta name="theme-color" content="#14100e">
+<link rel="stylesheet" href="../../preview/style.css?v=11">
+</head>
+<body class="proj-page" style="--acc:#2f8f5b">
+<div class="bar" id="bar"></div>
+
+<header class="wrap p-hero">
+  <a class="back" href="../../">← Fatama Ramadan</a>
+  <p class="p-k">Video editing · Web / 01</p>
+  <h1 class="p-h1">Al Kabeda</h1>
+  <p class="p-role">I built the store. <em>I cut the video.</em></p>
+  <p class="p-lede">Wholesale groceries and sweets, Johannesburg. I built alkabeda.com and cut the video that goes on their pages: the company intro, the teaser, the warehouse promo and the KNOX ad.</p>
+</header>
+
+<section class="wrap p-sec">
+  <span class="sub reveal">Four of my cuts</span>
+
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.instagram.com/reel/DgH6gUcNGcN/embed/">
+      <button class="vid-play" type="button" aria-label="Play: who is Al Kabeda"><i></i></button>
+    </div>
+    <figcaption><b>Who is Al Kabeda?</b><span>The company intro. It opens on the question itself and answers it in one line: established 2016, based in South Africa.</span></figcaption>
+    <a class="src" href="https://www.instagram.com/reel/DgH6gUcNGcN/" target="_blank" rel="noopener">See it live on Al Kabeda's page →</a>
+  </figure>
+
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.instagram.com/reel/DgC6tq5NOgn/embed/">
+      <button class="vid-play" type="button" aria-label="Play: the leopard teaser"><i></i></button>
+    </div>
+    <figcaption><b>The leopard teaser</b><span>The launch post for the new pages. The logo assembles out of particles over the footage, no black box behind it.</span></figcaption>
+    <a class="src" href="https://www.instagram.com/reel/DgC6tq5NOgn/" target="_blank" rel="noopener">See it live on Al Kabeda's page →</a>
+  </figure>
+
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.instagram.com/reel/DgmsKvfNYMY/embed/">
+      <button class="vid-play" type="button" aria-label="Play: the warehouse promo"><i></i></button>
+    </div>
+    <figcaption><b>Built to move</b><span>The warehouse promo, cut from the footage the client sent: it opens on the crane and lands on the truck.</span></figcaption>
+    <a class="src" href="https://www.instagram.com/reel/DgmsKvfNYMY/" target="_blank" rel="noopener">See it live on Al Kabeda's page →</a>
+  </figure>
+
+  <figure class="reel reveal">
+    <div class="vid-frame" data-embed="https://www.instagram.com/reel/DgOk63fBCM9/embed/">
+      <button class="vid-play" type="button" aria-label="Play: the KNOX Black Friday cut"><i></i></button>
+    </div>
+    <figcaption><b>KNOX, Black Friday</b><span>A product ad: the flavours as separate cards, the offer on screen from the first second, the sound landing on every reveal.</span></figcaption>
+    <a class="src" href="https://www.instagram.com/reel/DgOk63fBCM9/" target="_blank" rel="noopener">See it live on Al Kabeda's page →</a>
+  </figure>
+
+  <p class="reveal"><a class="allv" href="https://www.instagram.com/alkabedatrading/" target="_blank" rel="noopener">The rest of Al Kabeda's posts →</a></p>
+</section>
+
+<div class="wrap">
+  <a class="next reveal" href="../unex/">
+    <div><span>Next project</span><b>UNEX</b></div>
+    <i aria-hidden="true">→</i>
+  </a>
+  <div class="p-foot">
+    <span>Fatama Ramadan · Cairo</span>
+    <span><a href="mailto:fatimaramadan0069@gmail.com">Email</a> · <a href="https://wa.me/201122433480">WhatsApp</a></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar');
+  function onScroll(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';}
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  document.querySelectorAll('.vid-frame').forEach(function(frame){
+    var btn=frame.querySelector('.vid-play');
+    if(!btn) return;
+    btn.addEventListener('click',function(){
+      var f=document.createElement('iframe');
+      f.src=frame.getAttribute('data-embed');
+      f.setAttribute('allowfullscreen','');
+      f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share');
+      f.setAttribute('scrolling','no');
+      f.setAttribute('title','Al Kabeda reel');
+      frame.appendChild(f);
+      btn.remove();
+    });
+  });
+})();
+</script>
+</body>
+</html>
