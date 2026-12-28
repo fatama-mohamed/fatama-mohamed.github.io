@@ -48,7 +48,7 @@ img{display:block;max-width:100%;height:auto}
 .btn.ghost{border-color:rgba(244,242,236,.3)}
 .btn:hover{transform:translateY(-2px)}
 .heroimg{margin:22px 0 0;border-radius:20px;overflow:hidden;border:1px solid rgba(244,242,236,.14)}
-.heroimg img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%}
+.heroimg img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 46%}
 
 .tick{border-top:1px solid rgba(244,242,236,.14);border-bottom:1px solid rgba(244,242,236,.14);
   overflow:hidden;padding:10px 0;background:var(--ink-2);margin-top:26px}
@@ -112,6 +112,7 @@ footer{border-top:1px solid rgba(244,242,236,.14);margin-top:48px;padding:24px 0
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 footer a{color:var(--mint)}
 
+.tel{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
@@ -193,7 +194,7 @@ footer a{color:var(--mint)}
     <input class="field" type="date" aria-label="التاريخ">
     <button class="btn solid" type="submit" data-ar="ابعت الطلب" data-en="Send request">ابعت الطلب</button>
     <p class="formnote" data-ar="هذا نموذج للعرض فقط — لا يرسل بيانات ولا يحجز موعداً." data-en="This is a demo form — it sends nothing and books nothing.">هذا نموذج للعرض فقط — لا يرسل بيانات ولا يحجز موعداً.</p>
-    <a class="btn solid" href="https://wa.me/962795142412" data-ar="واتساب الحجز: +962 7 9514 2412" data-en="Book on WhatsApp: +962 7 9514 2412">واتساب الحجز: +962 7 9514 2412</a>
+    <a class="btn solid" href="https://wa.me/962795142412" data-ar="واتساب الحجز: <span class='tel'>+962 7 9514 2412</span>" data-en="Book on WhatsApp: <span class='tel'>+962 7 9514 2412</span>">واتساب الحجز: <span class="tel">+962 7 9514 2412</span></a>
   </form>
 </div></section>
 
@@ -202,14 +203,14 @@ footer a{color:var(--mint)}
   <div class="contact">
     <div class="reveal"><b data-ar="العنوان" data-en="ADDRESS">العنوان</b><p data-ar="عمّان — عبدون (عنوان توضيحي)." data-en="Amman — Abdoun (sample address).">عمّان — عبدون (عنوان توضيحي).</p></div>
     <div class="reveal"><b data-ar="المواعيد" data-en="HOURS">المواعيد</b><p data-ar="الأحد – الخميس، ١٠ص – ٧م." data-en="Sun – Thu, 10am – 7pm.">الأحد – الخميس، ١٠ص – ٧م.</p></div>
-    <div class="reveal"><b data-ar="واتساب" data-en="WHATSAPP">واتساب</b><p><a href="https://wa.me/962795142412">+962 7 9514 2412</a></p></div>
+    <div class="reveal"><b data-ar="واتساب" data-en="WHATSAPP">واتساب</b><p><a href="https://wa.me/962795142412"><span class="tel">+962 7 9514 2412</span></a></p></div>
     <div class="reveal"><b data-ar="الطوارئ" data-en="EMERGENCY">الطوارئ</b><p data-ar="ألم شديد؟ نحجز لك بنفس اليوم." data-en="Severe pain? We hold same-day slots.">ألم شديد؟ نحجز لك بنفس اليوم.</p></div>
   </div>
 </div></section>
 
 <footer><div class="wrap">
   <span data-ar="مفهوم تصميم — عيادة خيالية، ليست عيادة حقيقية." data-en="Design concept — an invented clinic, not a real one.">مفهوم تصميم — عيادة خيالية، ليست عيادة حقيقية.</span>
-  <span><a href="https://wa.me/962795142412" data-ar="واتساب +962 7 9514 2412" data-en="WhatsApp +962 7 9514 2412">واتساب +962 7 9514 2412</a></span>
+  <span><a href="https://wa.me/962795142412" data-ar="واتساب <span class='tel'>+962 7 9514 2412</span>" data-en="WhatsApp <span class='tel'>+962 7 9514 2412</span>">واتساب <span class="tel">+962 7 9514 2412</span></a></span>
   <span><a href="https://fatama-mohamed.github.io/" data-ar="فاطمة رمضان" data-en="Fatama Ramadan">فاطمة رمضان</a></span>
 </div></footer>
 
