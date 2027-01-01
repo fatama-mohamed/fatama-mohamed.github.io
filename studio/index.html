@@ -159,6 +159,13 @@ details summary::-webkit-details-marker{display:none}
   font-weight:800;font-size:13.5px;padding:9px 16px;border-radius:20px;z-index:99;opacity:0;
   transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+
+/* motion mode */
+.modes{margin:6px 0 2px;gap:7px}
+.motion-only{display:none}
+body.mode-motion .motion-only{display:block}
+body.mode-motion .photos-only{display:none}
+body.mode-motion #emptyStage{display:none!important}
 </style>
 </head>
 <body>
@@ -168,6 +175,8 @@ details summary::-webkit-details-marker{display:none}
     <div class="brand"><span class="dot"></span>استوديو<b>.</b></div>
     <div class="tag">اكتبي الفكرة، حطّي صورك، واخرجي فيديو جاهز. كل حاجة على تليفونك.</div>
   </header>
+
+  <div class="row modes"><div class="row" id="modeChips" style="margin:0"></div></div>
 
   <section class="preview" id="previewSec">
     <div class="stagebox">
@@ -181,7 +190,19 @@ details summary::-webkit-details-marker{display:none}
     </div>
   </section>
 
-  <section class="card">
+  <section class="card motion-only">
+    <div class="head"><div class="num">١</div><h2>حرّك صورة</h2></div>
+    <p class="hint">حطّي صورة الكرتون بتاعتك وشوفيها بتتحرك على طول، من غير تصدير. الشخصية التجريبية شغالة قدامك دلوقتى.</p>
+    <label class="addbtn"><span>+</span> صورة الكرتون
+      <input id="motionFile" type="file" accept="image/*">
+    </label>
+    <div class="row"><button class="chip" id="motionSample">رجّعي الشخصية التجريبية</button></div>
+    <div class="row"><span class="lbl">المدة</span><div class="row" id="motionDur" style="margin:0"></div></div>
+    <div class="row"><span class="lbl">الحركة</span><div class="row" id="motionInt" style="margin:0"></div></div>
+    <div class="row"><span class="lbl">الخلفية</span><div class="row" id="motionBg" style="margin:0"></div></div>
+  </section>
+
+  <section class="card photos-only">
     <div class="head"><div class="num">١</div><h2>الفكرة</h2></div>
     <p class="hint">اكتبي طلبك زي ما بتحكي لواحدة صاحبتك: المنتج، العرض، واللي عايزة توصليه. سطر جديد = مشهد جديد.</p>
     <textarea id="brief" rows="4" placeholder="مثال: عرض على قهوة سوداء، خصم ٢٠٪ لآخر الأسبوع، الطلب على الواتساب"></textarea>
@@ -191,7 +212,7 @@ details summary::-webkit-details-marker{display:none}
     </div>
   </section>
 
-  <section class="card">
+  <section class="card photos-only">
     <div class="head"><div class="num">٢</div><h2>صورك أو كليبسك</h2></div>
     <p class="hint">صور من الجاليري، أو كليبس جاهزة من Kling أو Flow. الترتيب هنا هو ترتيب الفيديو.</p>
     <div class="grid" id="mediaGrid"></div>
@@ -201,7 +222,7 @@ details summary::-webkit-details-marker{display:none}
     <div class="note" id="mediaNote"></div>
   </section>
 
-  <section class="card">
+  <section class="card photos-only">
     <div class="head"><div class="num">٣</div><h2>الشكل</h2></div>
     <div class="tpls" id="tpls"></div>
 
@@ -1362,6 +1383,369 @@ function boot(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
 else boot();
+
+/* ============ motion mode: animate one still image (2.5D) ============ */
+const MOT = {
+  img:null,      // source canvas
+  cut:null,      // {canvas, ratio} subject cut-out when the background is flat
+  bg:null,       // blurred backdrop canvas
+  dur:8,
+  intensity:1,   // 0.6 calm, 1 normal, 1.6 strong
+  bgStyle:'bokeh', // bokeh | dark | accent
+  ready:false
+};
+
+/* ---- built-in sample character, drawn so the page moves on open ---- */
+function buildSampleCharacter(){
+  const w=900,h=1200;
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#26343E'); g.addColorStop(1,'#0D1217');
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  const glow=x.createRadialGradient(w*0.5,h*0.42,40,w*0.5,h*0.42,w*0.62);
+  glow.addColorStop(0,'rgba(215,255,62,.16)'); glow.addColorStop(1,'rgba(215,255,62,0)');
+  x.fillStyle=glow; x.fillRect(0,0,w,h);
+
+  const skin='#E9B892', skinDark='#D9A57E';
+  const hijab='#7B5A8C', hijabDark='#5E4269';
+
+  // shoulders / blazer
+  x.fillStyle=hijabDark;
+  x.beginPath(); x.moveTo(120,h); x.quadraticCurveTo(150,880,450,850);
+  x.quadraticCurveTo(750,880,780,h); x.closePath(); x.fill();
+  // neck
+  x.fillStyle=skinDark; x.fillRect(w/2-58,760,116,110);
+  // hijab drape
+  x.fillStyle=hijab;
+  x.beginPath();
+  x.moveTo(450,215);
+  x.bezierCurveTo(680,215,700,520,672,720);
+  x.bezierCurveTo(650,830,560,880,450,880);
+  x.bezierCurveTo(340,880,250,830,228,720);
+  x.bezierCurveTo(200,520,220,215,450,215);
+  x.closePath(); x.fill();
+  // face
+  x.fillStyle=skin;
+  x.beginPath(); x.ellipse(450,520,168,206,0,0,7); x.fill();
+  // cheeks
+  x.fillStyle='rgba(214,126,110,.35)';
+  x.beginPath(); x.ellipse(352,585,34,22,0,0,7); x.fill();
+  x.beginPath(); x.ellipse(548,585,34,22,0,0,7); x.fill();
+  // brows
+  x.strokeStyle='#3A2B24'; x.lineWidth=13; x.lineCap='round';
+  x.beginPath(); x.moveTo(360,455); x.quadraticCurveTo(390,438,420,452); x.stroke();
+  x.beginPath(); x.moveTo(480,452); x.quadraticCurveTo(510,438,540,455); x.stroke();
+  // eyes
+  x.fillStyle='#2A2320';
+  x.beginPath(); x.ellipse(388,505,17,23,0,0,7); x.fill();
+  x.beginPath(); x.ellipse(512,505,17,23,0,0,7); x.fill();
+  x.fillStyle='#FFFFFF';
+  x.beginPath(); x.arc(383,497,5,0,7); x.fill();
+  x.beginPath(); x.arc(507,497,5,0,7); x.fill();
+  // nose
+  x.strokeStyle=skinDark; x.lineWidth=9;
+  x.beginPath(); x.moveTo(450,545); x.quadraticCurveTo(442,578,455,584); x.stroke();
+  // smile
+  x.strokeStyle='#8E4A44'; x.lineWidth=12; x.lineCap='round';
+  x.beginPath(); x.moveTo(402,625); x.quadraticCurveTo(450,668,498,625); x.stroke();
+  // accent earring
+  x.fillStyle='#D7FF3E';
+  x.beginPath(); x.arc(268,600,15,0,7); x.fill();
+  return c;
+}
+
+/* ---- free client-side cut-out: flood fill the flat background ---- */
+function cutOut(src){
+  const maxW=520;
+  const k=Math.min(1,maxW/src.width);
+  const w=Math.max(2,Math.round(src.width*k)), h=Math.max(2,Math.round(src.height*k));
+  const t=document.createElement('canvas'); t.width=w; t.height=h;
+  const tx=t.getContext('2d'); tx.drawImage(src,0,0,w,h);
+  const data=tx.getImageData(0,0,w,h).data;
+  const at=(x,y)=>(y*w+x)*4;
+  const tol=42, tol2=tol*tol*3;
+  const mask=new Uint8Array(w*h);
+  // key out the background using each row's own edge colour, so a gradient background still keys cleanly
+  for(let y=0;y<h;y++){
+    const li=at(0,y), ri=at(w-1,y);
+    const br=(data[li]+data[ri])/2, bgc=(data[li+1]+data[ri+1])/2, bb=(data[li+2]+data[ri+2])/2;
+    for(let x=0;x<w;x++){
+      const i=y*w+x, j=i*4;
+      if(data[j+3]<10){ mask[i]=1; continue; }
+      const dr=data[j]-br, dg=data[j+1]-bgc, db=data[j+2]-bb;
+      if(dr*dr+dg*dg+db*db<tol2) mask[i]=1;
+    }
+  }
+  // remove isolated opaque specks inside the keyed background
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const i=y*w+x;
+      if(!mask[i]) continue;
+      let n=0;
+      if(mask[i-1])n++; if(mask[i+1])n++; if(mask[i-w])n++; if(mask[i+w])n++;
+      if(n>=3) mask[i]=1;
+    }
+  }
+  let fg=0; for(let i=0;i<mask.length;i++) if(!mask[i]) fg++;
+  const ratio=fg/mask.length;
+  if(ratio<0.06 || ratio>0.94) return null;   // not a flat background, skip the cut-out
+  // subject canvas at full size with a feathered alpha edge
+  const out=document.createElement('canvas'); out.width=src.width; out.height=src.height;
+  const ox=out.getContext('2d'); ox.drawImage(src,0,0);
+  const img=ox.getImageData(0,0,out.width,out.height);
+  const m2=document.createElement('canvas'); m2.width=w; m2.height=h;
+  const mx=m2.getContext('2d'); const md=mx.createImageData(w,h);
+  for(let i=0;i<w*h;i++){ const v=mask[i]?0:255; md.data[i*4]=v; md.data[i*4+1]=v; md.data[i*4+2]=v; md.data[i*4+3]=255; }
+  mx.putImageData(md,0,0);
+  // soft edge: blur the mask, then use it as alpha
+  const soft=document.createElement('canvas'); soft.width=w; soft.height=h;
+  const sx2=soft.getContext('2d');
+  try{ sx2.filter='blur(2px)'; }catch(e){}
+  sx2.drawImage(m2,0,0);
+  const sm=sx2.getImageData(0,0,w,h).data;
+  const big=document.createElement('canvas'); big.width=out.width; big.height=out.height;
+  const bx=big.getContext('2d'); bx.drawImage(soft,0,0,out.width,out.height);
+  const bm=bx.getImageData(0,0,out.width,out.height).data;
+  for(let i=0;i<img.data.length;i+=4){ img.data[i+3]=bm[i]; }
+  ox.putImageData(img,0,0);
+  return {canvas:out, ratio};
+}
+
+/* ---- prep: source image, cut-out subject, blurred backdrop ---- */
+function prepMotion(canvasEl){
+  MOT.img = canvasEl;
+  try{
+    const t=document.createElement('canvas'); t.width=40; t.height=40;
+    const tx=t.getContext('2d'); tx.drawImage(canvasEl,0,0,40,40);
+    const d=tx.getImageData(0,0,40,40).data;
+    const pick=[[0,0],[39,0],[0,39],[39,39],[20,2]];
+    const sum=[0,0,0];
+    pick.forEach(([x,y])=>{ const i=(y*40+x)*4; sum[0]+=d[i]; sum[1]+=d[i+1]; sum[2]+=d[i+2]; });
+    MOT.tone=sum.map(v=>Math.round(v/pick.length));
+  }catch(e){ MOT.tone=[18,22,26]; }
+  try{ MOT.cut = cutOut(canvasEl); }catch(e){ MOT.cut=null; }
+  const bw=360, bh=Math.round(360*canvasEl.height/canvasEl.width)||640;
+  const b=document.createElement('canvas'); b.width=bw; b.height=bh;
+  const c=b.getContext('2d');
+  const tn=MOT.tone||[18,22,26];
+  c.fillStyle='rgb('+tn.join(',')+')'; c.fillRect(0,0,bw,bh);
+  try{ c.filter='blur(22px)'; }catch(e){}
+  const k=Math.max(bw/canvasEl.width, bh/canvasEl.height)*1.25;
+  const dw=canvasEl.width*k, dh=canvasEl.height*k;
+  c.drawImage(canvasEl,(bw-dw)/2,(bh-dh)/2,dw,dh);
+  MOT.bg=b; MOT.ready=true;
+}
+function setMotionImageFromFile(file){
+  return loadImage(file).then(img=>{
+    prepMotion(toCanvas(img,1400));
+    S.t=0; startMotion();
+    toast('الصورة اتحركت');
+  }).catch(()=>toast('مش عرفت أقرا الصورة'));
+}
+
+/* ---- the motion renderer ---- */
+function coverDraw(ctx,src,W,H,scale,dx,dy){
+  const sw=src.width, sh=src.height;
+  const k=Math.max(W/sw,H/sh)*scale;
+  ctx.drawImage(src, (W-sw*k)/2+dx, (H-sh*k)/2+dy, sw*k, sh*k);
+}
+function drawMotionFrame(t){
+  const ctx=stage.getContext('2d');
+  const W=stage.width, H=stage.height, u=H/1920;
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
+  ctx.fillStyle='#0A0A0A'; ctx.fillRect(0,0,W,H);
+  if(!MOT.ready || !MOT.img) return;
+  const D=MOT.dur||8;
+  const p=clamp(t/D,0,1);
+  const I=MOT.intensity||1;
+  const push=1+0.075*p*I;
+
+  /* backdrop: blurred, drifting opposite the subject */
+  const tone=MOT.tone||[18,22,26];
+  const lift=tone.map(v=>Math.min(255,v+30)), deep=tone.map(v=>Math.max(0,v-16));
+  if(MOT.bgStyle==='accent'){
+    const ag=ctx.createRadialGradient(W*0.5+Math.sin(t*0.3)*W*0.03,H*0.42,10,W*0.5,H*0.55,H*0.8);
+    ag.addColorStop(0,S.accent); ag.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=S.accent; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,0,0,.10)'; ctx.fillRect(0,0,W,H);
+  }else if(MOT.bgStyle==='dark'){
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#171D22'); g.addColorStop(1,'#07080A');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }else{
+    const cx=W*0.5+Math.sin(t*0.30)*W*0.035*I;
+    const cy=H*0.40+Math.cos(t*0.22)*H*0.02*I;
+    const g=ctx.createRadialGradient(cx,cy,20,cx,cy,H*0.80);
+    g.addColorStop(0,'rgb('+lift.join(',')+')');
+    g.addColorStop(.55,'rgb('+tone.join(',')+')');
+    g.addColorStop(1,'rgb('+deep.join(',')+')');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // soft light pool behind the character
+    const lp=ctx.createRadialGradient(W*0.5,H*0.42,10,W*0.5,H*0.5,W*0.46);
+    lp.addColorStop(0,'rgba(255,255,255,.10)'); lp.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=lp; ctx.fillRect(0,0,W,H);
+  }
+
+  /* accent glow behind the subject */
+  const gl=ctx.createRadialGradient(W*0.5,H*0.46,10,W*0.5,H*0.46,W*0.55);
+  gl.addColorStop(0,'rgba(215,255,62,.14)'); gl.addColorStop(1,'rgba(215,255,62,0)');
+  ctx.fillStyle=gl; ctx.fillRect(0,0,W,H);
+
+  /* subject: contain fit, breathing, sway, banded bend (head + body) */
+  const img=(MOT.cut&&MOT.cut.canvas)||MOT.img;
+  const boxW=W*0.94, boxH=H*0.90;
+  const k=Math.min(boxW/img.width, boxH/img.height);
+  const sw=img.width*k, sh=img.height*k;
+  const sway=Math.sin(t*0.85)*2.2*I;
+  const breath=1+0.018*Math.sin(t*1.55)*I;
+  const bob=Math.sin(t*1.55)*6*u*I;
+  const drift=Math.sin(t*0.42)*W*0.012*I;
+
+  ctx.save();
+  ctx.translate(W/2+drift, H*0.5+bob);
+  ctx.rotate(sway*Math.PI/180);
+  ctx.scale(breath*push, breath*push);
+  ctx.translate(-sw/2,-sh/2);
+
+  ctx.drawImage(img,0,0,sw,sh);
+  ctx.restore();
+
+  /* light sweep */
+  const sweep=((t*0.32)%1.6)-0.3;
+  if(sweep>-0.2 && sweep<1.2){
+    const g2=ctx.createLinearGradient(W*(sweep-0.35),0,W*(sweep+0.35),H*0.4);
+    g2.addColorStop(0,'rgba(255,255,255,0)');
+    g2.addColorStop(.5,'rgba(255,255,255,.07)');
+    g2.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g2; ctx.fillRect(0,0,W,H);
+  }
+
+  /* floating accent specks */
+  for(let i=0;i<16;i++){
+    const seed=i*127.3;
+    const px=((Math.sin(seed)*0.5+0.5)*W + Math.sin(t*0.5+seed)*18*u);
+    const py=H - ((t*(28+i*3)*u*I + seed*40)%(H*1.2));
+    const a=0.10+0.10*Math.sin(t*2+seed);
+    if(a<=0) continue;
+    ctx.globalAlpha=a; ctx.fillStyle=S.accent;
+    ctx.beginPath(); ctx.arc(px,py,(1.6+(i%3)*1.2)*u,0,7); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  /* vignette */
+  const vg=ctx.createRadialGradient(W/2,H/2,H*0.28,W/2,H/2,H*0.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+
+/* ---- mode switching ---- */
+function setMode(mode){
+  S.mode=mode;
+  document.body.classList.toggle('mode-motion', mode==='motion');
+  document.body.classList.toggle('mode-photos', mode!=='motion');
+  $$('#modeChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.m===mode));
+  if(mode==='motion'){
+    S.beat=false;
+    syncControls();
+    if(MOT.ready) startMotion(); else startPlay();
+  }else{
+    stopPlay(); invalidate(); draw(S.t); updateTime(S.t);
+  }
+}
+function startMotion(){
+  stopPlay();
+  S.t=0;
+  S.playing=true; lastTs=0; setPlayIcon(true);
+  cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(tick);
+}
+
+/* ---- overrides so the rest of the app works in motion mode ---- */
+const _timedScenes = timedScenes;
+timedScenes = function(){
+  if(S.mode==='motion') return {arr:[], total:MOT.dur};
+  return _timedScenes();
+};
+const _draw = draw;
+draw = function(t){
+  if(S.mode==='motion'){ drawMotionFrame(t); return; }
+  _draw(t);
+};
+const _tick = tick;
+tick = function(ts){
+  if(S.mode!=='motion') return _tick(ts);
+  if(!S.playing) return;
+  const dt=lastTs? (ts-lastTs)/1000 : 0.016; lastTs=ts;
+  S.t+=Math.min(dt,0.1);
+  if(S.t>=MOT.dur) S.t=0;
+  drawMotionFrame(S.t); updateTime(S.t);
+  rafId=requestAnimationFrame(tick);
+};
+const _hasContent = hasContent;
+hasContent = function(){ return S.mode==='motion' ? MOT.ready : _hasContent(); };
+
+/* ---- motion UI ---- */
+function buildMotionUI(){
+  const chips=$('#modeChips');
+  if(chips){
+    chips.innerHTML='';
+    [['photos','صور وكليبس'],['motion','حرّك صورة']].forEach(([m,n])=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.dataset.m=m; b.textContent=n;
+      b.onclick=()=>setMode(m);
+      chips.appendChild(b);
+    });
+  }
+  const fi=$('#motionFile');
+  if(fi) fi.addEventListener('change', e=>{
+    const f=e.target.files&&e.target.files[0];
+    if(f) setMotionImageFromFile(f);
+    e.target.value='';
+  });
+  const sb=$('#motionSample');
+  if(sb) sb.onclick=()=>{ prepMotion(buildSampleCharacter()); S.t=0; startMotion(); };
+  const dur=$('#motionDur');
+  if(dur){
+    dur.innerHTML='';
+    [[5,'٥ ث'],[8,'٨ ث'],[12,'١٢ ث']].forEach(([v,n])=>{
+      const b=document.createElement('button'); b.className='chip'; b.dataset.v=v; b.textContent=n;
+      if(v===MOT.dur) b.classList.add('on');
+      b.onclick=()=>{ MOT.dur=v; $$('#motionDur .chip').forEach(x=>x.classList.toggle('on',+x.dataset.v===v)); S.t=0; draw(S.t); updateTime(S.t); };
+      dur.appendChild(b);
+    });
+  }
+  const inten=$('#motionInt');
+  if(inten){
+    inten.innerHTML='';
+    [[0.6,'هادى'],[1,'متوسط'],[1.6,'قوي']].forEach(([v,n])=>{
+      const b=document.createElement('button'); b.className='chip'; b.dataset.v=v; b.textContent=n;
+      if(v===MOT.intensity) b.classList.add('on');
+      b.onclick=()=>{ MOT.intensity=v; $$('#motionInt .chip').forEach(x=>x.classList.toggle('on',+x.dataset.v===v)); };
+      inten.appendChild(b);
+    });
+  }
+  const bg=$('#motionBg');
+  if(bg){
+    bg.innerHTML='';
+    [['bokeh','بوكيه'],['dark','غامق'],['accent','لون']].forEach(([v,n])=>{
+      const b=document.createElement('button'); b.className='chip'; b.dataset.v=v; b.textContent=n;
+      if(v===MOT.bgStyle) b.classList.add('on');
+      b.onclick=()=>{ MOT.bgStyle=v; $$('#motionBg .chip').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); };
+      bg.appendChild(b);
+    });
+  }
+}
+function bootMotion(){
+  buildMotionUI();
+  prepMotion(buildSampleCharacter());
+  S.mode='photos';
+  document.body.classList.add('mode-photos');
+  $$('#modeChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.m==='photos'));
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootMotion);
+else bootMotion();
 </script>
 </body>
 </html>
