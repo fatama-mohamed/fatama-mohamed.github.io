@@ -200,6 +200,15 @@ body.mode-motion #emptyStage{display:none!important}
     <div class="row"><span class="lbl">المدة</span><div class="row" id="motionDur" style="margin:0"></div></div>
     <div class="row"><span class="lbl">الحركة</span><div class="row" id="motionInt" style="margin:0"></div></div>
     <div class="row"><span class="lbl">الخلفية</span><div class="row" id="motionBg" style="margin:0"></div></div>
+    <label class="field"><span>الشخصية بتعمل إيه؟</span><textarea id="motionPrompt" rows="2" placeholder="مثال: بتتكلم وبتشرح بإيديها، وبتلف حوالين نفسها"></textarea></label>
+    <label class="field"><span>الكلام اللي بتقوله</span><textarea id="motionScript" rows="3" placeholder="اكتبي السكريبت، وبقها هيتحرك على الكلام"></textarea></label>
+    <div class="row" id="facePickRow" style="display:none;flex-wrap:wrap;gap:8px">
+      <span class="lbl">حجم الراس</span>
+      <input id="faceSize" type="range" min="6" max="45" value="19" style="flex:1;min-width:120px">
+      <button class="chip on" id="facePickDone">تمام، حرّكيها</button>
+    </div>
+    <div class="note" id="perfNote">الحركة: بتتكلم</div>
+    <div class="note" id="faceNote">بجهّز قراءة الوش… أول مرة بس</div>
   </section>
 
   <section class="card photos-only">
@@ -1392,7 +1401,8 @@ const MOT = {
   dur:8,
   intensity:1,   // 0.6 calm, 1 normal, 1.6 strong
   bgStyle:'bokeh', // bokeh | dark | accent
-  ready:false
+  ready:false,
+  perf:null, preset:'talk'
 };
 
 /* ---- built-in sample character, drawn so the page moves on open ---- */
@@ -1446,16 +1456,20 @@ function buildSampleCharacter(){
   // nose
   x.strokeStyle=skinDark; x.lineWidth=9;
   x.beginPath(); x.moveTo(450,545); x.quadraticCurveTo(442,578,455,584); x.stroke();
-  // smile
-  x.strokeStyle='#8E4A44'; x.lineWidth=12; x.lineCap='round';
-  x.beginPath(); x.moveTo(402,625); x.quadraticCurveTo(450,668,498,625); x.stroke();
+  // mouth: a closed lens, so the talking mouth can open straight out of it
+  x.fillStyle='#8E4A44';
+  x.beginPath();
+  x.moveTo(402,640);
+  x.quadraticCurveTo(450,634,498,640);
+  x.quadraticCurveTo(450,660,402,640);
+  x.closePath(); x.fill();
   // accent earring
   x.fillStyle='#D7FF3E';
   x.beginPath(); x.arc(268,600,15,0,7); x.fill();
   return c;
 }
 
-/* ---- free client-side cut-out: flood fill the flat background ---- */
+/* ---- cut-out: only when the background is genuinely flat, and never at the cost of tearing ---- */
 function cutOut(src){
   const maxW=520;
   const k=Math.min(1,maxW/src.width);
@@ -1463,47 +1477,79 @@ function cutOut(src){
   const t=document.createElement('canvas'); t.width=w; t.height=h;
   const tx=t.getContext('2d'); tx.drawImage(src,0,0,w,h);
   const data=tx.getImageData(0,0,w,h).data;
-  const at=(x,y)=>(y*w+x)*4;
-  const tol=42, tol2=tol*tol*3;
-  const mask=new Uint8Array(w*h);
-  // key out the background using each row's own edge colour, so a gradient background still keys cleanly
-  for(let y=0;y<h;y++){
-    const li=at(0,y), ri=at(w-1,y);
-    const br=(data[li]+data[ri])/2, bgc=(data[li+1]+data[ri+1])/2, bb=(data[li+2]+data[ri+2])/2;
-    for(let x=0;x<w;x++){
-      const i=y*w+x, j=i*4;
-      if(data[j+3]<10){ mask[i]=1; continue; }
-      const dr=data[j]-br, dg=data[j+1]-bgc, db=data[j+2]-bb;
-      if(dr*dr+dg*dg+db*db<tol2) mask[i]=1;
-    }
+
+  /* 1. the border must be one colour. A busy scene fails here and we leave the picture whole. */
+  const ring=[];
+  for(let x=0;x<w;x++){ ring.push((0*w+x)*4); ring.push(((h-1)*w+x)*4); }
+  for(let y=0;y<h;y++){ ring.push((y*w)*4); ring.push((y*w+w-1)*4); }
+  const n=ring.length;
+  let mr=0,mg=0,mb=0;
+  for(const i of ring){ mr+=data[i]; mg+=data[i+1]; mb+=data[i+2]; }
+  mr/=n; mg/=n; mb/=n;
+  let vr=0;
+  for(const i of ring){ vr+=(data[i]-mr)*(data[i]-mr)+(data[i+1]-mg)*(data[i+1]-mg)+(data[i+2]-mb)*(data[i+2]-mb); }
+  const sd=Math.sqrt(vr/(3*n));
+  let close=0;
+  for(const i of ring){ const dr=data[i]-mr, dg=data[i+1]-mg, db=data[i+2]-mb; if(Math.sqrt(dr*dr+dg*dg+db*db)<40) close++; }
+  const flatFrac=close/n;
+  if(sd>22 || flatFrac<0.90) return null;
+
+  /* 2. flood fill from the border only, so nothing inside the subject can be eaten */
+  const tol=46, bg=new Uint8Array(w*h), stack=[];
+  const push=(x,y)=>{
+    const i=y*w+x; if(bg[i]) return;
+    const j=i*4;
+    const dr=data[j]-mr, dg=data[j+1]-mg, db=data[j+2]-mb;
+    if(Math.sqrt(dr*dr+dg*dg+db*db)>tol) return;
+    bg[i]=1; stack.push(i);
+  };
+  for(let x=0;x<w;x++){ push(x,0); push(x,h-1); }
+  for(let y=0;y<h;y++){ push(0,y); push(w-1,y); }
+  while(stack.length){
+    const i=stack.pop(), x=i%w, y=(i/w)|0;
+    if(x>0) push(x-1,y); if(x<w-1) push(x+1,y);
+    if(y>0) push(x,y-1); if(y<h-1) push(x,y+1);
   }
-  // remove isolated opaque specks inside the keyed background
-  for(let y=1;y<h-1;y++){
-    for(let x=1;x<w-1;x++){
-      const i=y*w+x;
-      if(!mask[i]) continue;
-      let n=0;
-      if(mask[i-1])n++; if(mask[i+1])n++; if(mask[i-w])n++; if(mask[i+w])n++;
-      if(n>=3) mask[i]=1;
-    }
+
+  /* 3. the subject must be one piece, off the sides, and a sane share of the frame */
+  let fg=0, edge=0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=y*w+x;
+    if(bg[i]) continue;
+    fg++;
+    if(x===0||x===w-1||y===0) edge++;
   }
-  let fg=0; for(let i=0;i<mask.length;i++) if(!mask[i]) fg++;
-  const ratio=fg/mask.length;
-  if(ratio<0.06 || ratio>0.94) return null;   // not a flat background, skip the cut-out
-  // subject canvas at full size with a feathered alpha edge
+  const ratio=fg/(w*h);
+  if(ratio<0.10 || ratio>0.90) return null;
+  if(edge > fg*0.03) return null;
+
+  const seen=new Uint8Array(w*h);
+  let best=0;
+  for(let i=0;i<w*h;i++){
+    if(bg[i]||seen[i]) continue;
+    let size=0; const q=[i]; seen[i]=1;
+    while(q.length){
+      const p=q.pop(); size++;
+      const x=p%w, y=(p/w)|0;
+      const nb=[x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1];
+      for(const c of nb){ if(c<0||seen[c]||bg[c]) continue; seen[c]=1; q.push(c); }
+    }
+    if(size>best) best=size;
+  }
+  if(best < fg*0.88) return null;   // the key broke the subject into pieces: refuse it
+
+  /* 4. feathered alpha from the background mask */
   const out=document.createElement('canvas'); out.width=src.width; out.height=src.height;
   const ox=out.getContext('2d'); ox.drawImage(src,0,0);
   const img=ox.getImageData(0,0,out.width,out.height);
   const m2=document.createElement('canvas'); m2.width=w; m2.height=h;
   const mx=m2.getContext('2d'); const md=mx.createImageData(w,h);
-  for(let i=0;i<w*h;i++){ const v=mask[i]?0:255; md.data[i*4]=v; md.data[i*4+1]=v; md.data[i*4+2]=v; md.data[i*4+3]=255; }
+  for(let i=0;i<w*h;i++){ const v=bg[i]?0:255; md.data[i*4]=v; md.data[i*4+1]=v; md.data[i*4+2]=v; md.data[i*4+3]=255; }
   mx.putImageData(md,0,0);
-  // soft edge: blur the mask, then use it as alpha
   const soft=document.createElement('canvas'); soft.width=w; soft.height=h;
   const sx2=soft.getContext('2d');
   try{ sx2.filter='blur(2px)'; }catch(e){}
   sx2.drawImage(m2,0,0);
-  const sm=sx2.getImageData(0,0,w,h).data;
   const big=document.createElement('canvas'); big.width=out.width; big.height=out.height;
   const bx=big.getContext('2d'); bx.drawImage(soft,0,0,out.width,out.height);
   const bm=bx.getImageData(0,0,out.width,out.height).data;
@@ -1513,7 +1559,7 @@ function cutOut(src){
 }
 
 /* ---- prep: source image, cut-out subject, blurred backdrop ---- */
-function prepMotion(canvasEl){
+function prepMotion(canvasEl, sample){
   MOT.img = canvasEl;
   try{
     const t=document.createElement('canvas'); t.width=40; t.height=40;
@@ -1524,7 +1570,10 @@ function prepMotion(canvasEl){
     pick.forEach(([x,y])=>{ const i=(y*40+x)*4; sum[0]+=d[i]; sum[1]+=d[i+1]; sum[2]+=d[i+2]; });
     MOT.tone=sum.map(v=>Math.round(v/pick.length));
   }catch(e){ MOT.tone=[18,22,26]; }
-  try{ MOT.cut = cutOut(canvasEl); }catch(e){ MOT.cut=null; }
+  MOT.cut = null;
+  if(sample){
+    try{ MOT.cut = cutOut(canvasEl); }catch(e){ MOT.cut=null; }
+  }
   const bw=360, bh=Math.round(360*canvasEl.height/canvasEl.width)||640;
   const b=document.createElement('canvas'); b.width=bw; b.height=bh;
   const c=b.getContext('2d');
@@ -1535,6 +1584,21 @@ function prepMotion(canvasEl){
   const dw=canvasEl.width*k, dh=canvasEl.height*k;
   c.drawImage(canvasEl,(bw-dw)/2,(bh-dh)/2,dw,dh);
   MOT.bg=b; MOT.ready=true;
+  rebuildTalk();
+  facePrepFor(canvasEl, !!sample);
+  if(!sample){
+    SEG.token=(SEG.token||0)+1;
+    const my=SEG.token;
+    segCutOut(canvasEl).then(cut=>{
+      if(my!==SEG.token) return;
+      MOT.cut=cut;
+      if(cut && FACE.state!=='ready'){
+        const h=headFromCut(cut);
+        if(h){ hidePick(); applyGeo(geoFromCircle(h.cx,h.cy,h.R,canvasEl.width,canvasEl.height)); }
+      }
+      if(typeof draw==='function') draw(S.t);
+    }).catch(()=>{});
+  }
 }
 function setMotionImageFromFile(file){
   return loadImage(file).then(img=>{
@@ -1542,6 +1606,31 @@ function setMotionImageFromFile(file){
     S.t=0; startMotion();
     toast('الصورة اتحركت');
   }).catch(()=>toast('مش عرفت أقرا الصورة'));
+}
+
+/* ---- what the character is doing: her prompt picks the motion preset ---- */
+const PRESETS = {
+  talk:    {name:'بتتكلم',   sway:2.2, swayHz:0.85, bob:6,  bobHz:1.55, drift:0.012, driftHz:0.42, push:0.075, tilt:2.6, breath:1.8},
+  gesture: {name:'بتشرح بإيديها', sway:3.4, swayHz:1.05, bob:9,  bobHz:1.9,  drift:0.022, driftHz:0.50, push:0.095, tilt:3.6, breath:2.4},
+  walk:    {name:'ماشية',    sway:1.6, swayHz:1.6,  bob:15, bobHz:2.2,  drift:0.055, driftHz:0.22, push:0.060, tilt:1.6, breath:1.4},
+  turn:    {name:'بتلف',     sway:2.8, swayHz:0.55, bob:5,  bobHz:1.2,  drift:0.032, driftHz:0.28, push:0.050, tilt:5.2, breath:1.6},
+  nod:     {name:'بتوافق',   sway:1.2, swayHz:0.60, bob:13, bobHz:1.8,  drift:0.008, driftHz:0.35, push:0.050, tilt:2.2, breath:1.5}
+};
+function detectPreset(txt){
+  const t=String(txt||'');
+  const has=(re)=>re.test(t);
+  if(has(/تلف|بتلف|تتلفت|يلف|لفة|بيلف|تتجه|turn/i)) return 'turn';
+  if(has(/تمشي|ماشي|بتمشي|تمشى|خطو|بتتحرك في|walk/i)) return 'walk';
+  if(has(/توافق|بتوافق|تهز راسها|تمايل الراس|نود|nod/i)) return 'nod';
+  if(has(/ايد|إيد|ايديها|إيديها|بتشرح|تشرح|شرح|اشار|إشار|تلوح|بتلوي|gesture|explain/i)) return 'gesture';
+  if(has(/بتتكلم|تتكلم|بتقول|تقول|بتحكي|تحكي|كلام|talk|speak/i)) return 'talk';
+  return 'talk';
+}
+function setPerf(preset){
+  MOT.perf=PRESETS[preset]||PRESETS.talk;
+  MOT.preset=preset;
+  const el=$('#perfNote');
+  if(el) el.textContent='الحركة: '+MOT.perf.name;
 }
 
 /* ---- the motion renderer ---- */
@@ -1559,7 +1648,8 @@ function drawMotionFrame(t){
   const D=MOT.dur||8;
   const p=clamp(t/D,0,1);
   const I=MOT.intensity||1;
-  const push=1+0.075*p*I;
+  const F=MOT.perf||PRESETS.talk;
+  const push=1+F.push*p*I;
 
   /* backdrop: blurred, drifting opposite the subject */
   const tone=MOT.tone||[18,22,26];
@@ -1597,10 +1687,11 @@ function drawMotionFrame(t){
   const boxW=W*0.94, boxH=H*0.90;
   const k=Math.min(boxW/img.width, boxH/img.height);
   const sw=img.width*k, sh=img.height*k;
-  const sway=Math.sin(t*0.85)*2.2*I;
-  const breath=1+0.018*Math.sin(t*1.55)*I;
-  const bob=Math.sin(t*1.55)*6*u*I;
-  const drift=Math.sin(t*0.42)*W*0.012*I;
+  const whole=!(MOT.cut&&MOT.cut.canvas);
+  const sway=Math.sin(t*F.swayHz)*F.sway*I + (whole?Math.sin(t*0.9+0.7)*0.5*I:0);
+  const breath=1+(F.breath/100)*Math.sin(t*1.55)*I;
+  const bob=Math.sin(t*F.bobHz)*F.bob*u*I;
+  const drift=Math.sin(t*F.driftHz)*W*F.drift*I;
 
   ctx.save();
   ctx.translate(W/2+drift, H*0.5+bob);
@@ -1608,7 +1699,9 @@ function drawMotionFrame(t){
   ctx.scale(breath*push, breath*push);
   ctx.translate(-sw/2,-sh/2);
 
-  ctx.drawImage(img,0,0,sw,sh);
+  const base=(FACE.geo && FACE.layers && FACE.layers.W===img.width && MOT.cut) ? FACE.layers.body : img;
+  ctx.drawImage(base,0,0,sw,sh);
+  try{ drawFaceLayer(ctx, img, sw, sh, t); drawPickRing(ctx, img, sw, sh); }catch(e){}
   ctx.restore();
 
   /* light sweep */
@@ -1616,7 +1709,7 @@ function drawMotionFrame(t){
   if(sweep>-0.2 && sweep<1.2){
     const g2=ctx.createLinearGradient(W*(sweep-0.35),0,W*(sweep+0.35),H*0.4);
     g2.addColorStop(0,'rgba(255,255,255,0)');
-    g2.addColorStop(.5,'rgba(255,255,255,.07)');
+    g2.addColorStop(.5,'rgba(255,255,255,.045)');
     g2.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=g2; ctx.fillRect(0,0,W,H);
   }
@@ -1697,6 +1790,10 @@ function buildMotionUI(){
       chips.appendChild(b);
     });
   }
+  const mp=$('#motionPrompt');
+  if(mp) mp.addEventListener('input', ()=>{ setPerf(detectPreset(mp.value)); if(!S.playing) draw(S.t); });
+  const ms=$('#motionScript');
+  if(ms) ms.addEventListener('input', ()=>{ rebuildTalk(); if(!S.playing) draw(S.t); });
   const fi=$('#motionFile');
   if(fi) fi.addEventListener('change', e=>{
     const f=e.target.files&&e.target.files[0];
@@ -1704,14 +1801,14 @@ function buildMotionUI(){
     e.target.value='';
   });
   const sb=$('#motionSample');
-  if(sb) sb.onclick=()=>{ prepMotion(buildSampleCharacter()); S.t=0; startMotion(); };
+  if(sb) sb.onclick=()=>{ prepMotion(buildSampleCharacter(), true); S.t=0; startMotion(); };
   const dur=$('#motionDur');
   if(dur){
     dur.innerHTML='';
     [[5,'٥ ث'],[8,'٨ ث'],[12,'١٢ ث']].forEach(([v,n])=>{
       const b=document.createElement('button'); b.className='chip'; b.dataset.v=v; b.textContent=n;
       if(v===MOT.dur) b.classList.add('on');
-      b.onclick=()=>{ MOT.dur=v; $$('#motionDur .chip').forEach(x=>x.classList.toggle('on',+x.dataset.v===v)); S.t=0; draw(S.t); updateTime(S.t); };
+      b.onclick=()=>{ MOT.dur=v; rebuildTalk(); $$('#motionDur .chip').forEach(x=>x.classList.toggle('on',+x.dataset.v===v)); S.t=0; draw(S.t); updateTime(S.t); };
       dur.appendChild(b);
     });
   }
@@ -1738,7 +1835,8 @@ function buildMotionUI(){
 }
 function bootMotion(){
   buildMotionUI();
-  prepMotion(buildSampleCharacter());
+  if(typeof wireFacePicker==='function') wireFacePicker();
+  prepMotion(buildSampleCharacter(), true);
   S.mode='photos';
   document.body.classList.add('mode-photos');
   $$('#modeChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.m==='photos'));
@@ -1746,6 +1844,549 @@ function bootMotion(){
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootMotion);
 else bootMotion();
+
+/* ============ face-driven motion: free, in-browser face landmarks ============ */
+/* MediaPipe Face Landmarker (Apache-2.0) runs from the same folder: no key, no server.
+   When the model cannot read a stylised face, she places the head circle herself and the
+   same blink / head tilt / talking mouth runs from estimated proportions. */
+const FACE = { state:'idle', fl:null, pending:null, geo:null, patch:null, layers:null, img:null, err:null,
+               token:0, pick:{on:false, x:0.5, y:0.36, r:0.19}, auto:true };
+
+async function loadFaceModel(){
+  if(FACE.state==='ready') return FACE.fl;
+  if(FACE.pending) return FACE.pending;
+  FACE.pending=(async()=>{
+    const mod=await import('./vendor/mediapipe/vision_bundle.js');
+    const fileset=await mod.FilesetResolver.forVisionTasks('./vendor/mediapipe');
+    const opts=(delegate)=>({
+      baseOptions:{modelAssetPath:'./vendor/mediapipe/face_landmarker.task', delegate},
+      runningMode:'IMAGE', numFaces:1,
+      outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true
+    });
+    // CPU (XNNPACK) on purpose: one still image per picture, and it behaves the same on every phone
+    const fl=await mod.FaceLandmarker.createFromOptions(fileset, opts('CPU'));
+    if(!fl) throw new Error('face model did not start');
+    FACE.fl=fl; FACE.state='ready'; return fl;
+  })();
+  try{ return await FACE.pending; }
+  catch(e){ FACE.err=e; FACE.state='failed'; return null; }
+}
+
+/* ---- landmark index groups (MediaPipe canonical face mesh) ---- */
+const LM = {
+  oval:[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109],
+  eyeR:{outer:33, inner:133, top:159, bottom:145},
+  eyeL:{outer:263, inner:362, top:386, bottom:374},
+  lipsInner:[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]
+};
+
+function samplePix(src, x, y, r){
+  try{
+    const c=document.createElement('canvas'); c.width=c.height=r*2+1;
+    const g=c.getContext('2d');
+    g.drawImage(src, Math.round(x-r), Math.round(y-r), r*2+1, r*2+1, 0,0, r*2+1, r*2+1);
+    const d=g.getImageData(0,0,r*2+1,r*2+1).data;
+    let s=[0,0,0],n=0;
+    for(let i=0;i<d.length;i+=4){ if(d[i+3]<40) continue; s[0]+=d[i]; s[1]+=d[i+1]; s[2]+=d[i+2]; n++; }
+    if(!n) return null;
+    return [Math.round(s[0]/n), Math.round(s[1]/n), Math.round(s[2]/n)];
+  }catch(e){ return null; }
+}
+const rgb = c => 'rgb('+c.map(v=>clamp(Math.round(v),0,255)).join(',')+')';
+const pt = (x,y)=>({x,y});
+function lensPts(cx,cy,w,h){
+  const out=[], N=9;
+  for(let i=0;i<=N;i++){ const p=i/N; out.push(pt(cx-w+2*w*p, cy-h*0.32*Math.sin(Math.PI*p))); }
+  for(let i=N-1;i>=1;i--){ const p=i/N; out.push(pt(cx-w+2*w*p, cy+h*1.0*Math.sin(Math.PI*p))); }
+  return out;
+}
+
+/* one geometry shape for every source: detected, estimated, or known */
+function makeGeo(W,H,head,pivot,eR,eL,inner,mouth,skin,lip,mouthVisible){
+  const bw=head.rx*2, bh=head.ry*2;
+  return { W, H, head, pivot, eR, eL, inner, mouth, mouthVisible: mouthVisible!==false,
+    skin: skin||[233,184,146], lip: lip||[142,74,68],
+    mouthDark:(lip||[142,74,68]).map(v=>v*0.30),
+    teeth:[245,240,232],
+    scale:bh*0.52 };
+}
+
+function buildFaceGeo(lm, W, H){
+  const P = lm.map(p=>pt(p.x*W, p.y*H));
+  const oval = LM.oval.map(i=>P[i]);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  oval.forEach(p=>{ x0=Math.min(x0,p.x); y0=Math.min(y0,p.y); x1=Math.max(x1,p.x); y1=Math.max(y1,p.y); });
+  const bw=x1-x0, bh=y1-y0, cx=(x0+x1)/2, cy=(y0+y1)/2;
+  const eye=(g)=>({outer:P[g.outer], inner:P[g.inner], top:P[g.top], bottom:P[g.bottom],
+                   w:Math.hypot(P[g.inner].x-P[g.outer].x, P[g.inner].y-P[g.outer].y),
+                   h:Math.abs(P[g.bottom].y-P[g.top].y)});
+  const eR=eye(LM.eyeR), eL=eye(LM.eyeL);
+  const inner=LM.lipsInner.map(i=>P[i]);
+  let mx=0,my=0; inner.forEach(p=>{mx+=p.x; my+=p.y;}); mx/=inner.length; my/=inner.length;
+  let mw=0, mh=0;
+  inner.forEach(p=>{ mw=Math.max(mw,Math.abs(p.x-mx)); mh=Math.max(mh,Math.abs(p.y-my)); });
+  const skin = samplePix(MOT.img, eR.top.x, eR.top.y - Math.max(6, eR.h*0.85), 4)
+            || samplePix(MOT.img, eL.top.x, eL.top.y - Math.max(6, eL.h*0.85), 4) || [233,184,146];
+  const lip = samplePix(MOT.img, mx, my, 2) || [142,74,68];
+  const around = samplePix(MOT.img, mx, my-mh*4, 3) || skin;
+  const bright=(skin[0]+skin[1]+skin[2])/3;
+  const mouthVisible = bright>105 && Math.hypot(lip[0]-around[0], lip[1]-around[1], lip[2]-around[2]) > 26;
+  return makeGeo(W,H,{cx, cy:cy-bh*0.04, rx:bw*1.35, ry:bh*1.45},
+    {x:cx, y:y1+bh*0.10}, eR, eL, inner,
+    {cx:mx, cy:my, w:mw, h:Math.max(2,mh)}, skin, lip, mouthVisible);
+}
+
+/* estimated geometry from one circle she places over the head */
+function geoFromCircle(cx, cy, R, W, H){
+  const ew=R*0.30, eh=R*0.15;
+  const ey=cy-R*0.06;
+  const eR={outer:pt(cx-R*0.42, ey), inner:pt(cx-R*0.10, ey), top:pt(cx-R*0.26, ey-eh), bottom:pt(cx-R*0.26, ey+eh), w:ew, h:eh*2};
+  const eL={outer:pt(cx+R*0.42, ey), inner:pt(cx+R*0.10, ey), top:pt(cx+R*0.26, ey-eh), bottom:pt(cx+R*0.26, ey+eh), w:ew, h:eh*2};
+  const mcx=cx, mcy=cy+R*0.44, mw=R*0.27, mh=R*0.055;
+  const inner=lensPts(mcx, mcy, mw, mh);
+  const skin = samplePix(MOT.img, cx, cy-R*0.52, 3) || [233,184,146];
+  const lip = samplePix(MOT.img, mcx, mcy, 2) || [142,74,68];
+  const around = samplePix(MOT.img, mcx, mcy-mh*4, 3) || skin;
+  const bright=(skin[0]+skin[1]+skin[2])/3;
+  const mouthVisible = bright>105 && Math.hypot(lip[0]-around[0], lip[1]-around[1], lip[2]-around[2]) > 26;
+  return makeGeo(W,H,{cx, cy, rx:R*1.45, ry:R*1.62},
+    {x:cx, y:cy+R*0.98}, eR, eL, inner,
+    {cx:mcx, cy:mcy, w:mw, h:mh}, skin, lip, mouthVisible);
+}
+
+/* exact geometry for the drawn sample character */
+function geoFromSample(W,H){
+  const s=W/900;
+  const eR={outer:pt(358*s,505*s), inner:pt(420*s,505*s), top:pt(388*s,481*s), bottom:pt(388*s,529*s), w:62*s, h:48*s};
+  const eL={outer:pt(542*s,505*s), inner:pt(480*s,505*s), top:pt(512*s,481*s), bottom:pt(512*s,529*s), w:62*s, h:48*s};
+  const inner=lensPts(450*s, 646*s, 48*s, 7*s);
+  return makeGeo(W,H,{cx:450*s, cy:530*s, rx:305*s, ry:400*s},
+    {x:450*s, y:800*s}, eR, eL, inner,
+    {cx:450*s, cy:646*s, w:48*s, h:7*s}, [233,184,146], [142,74,68]);
+}
+
+/* ---- head patch: the head with a feathered elliptical mask, so it can rotate alone ---- */
+function buildFaceLayers(src, g){
+  const {cx,cy,rx,ry}=g.head;
+  const m=document.createElement('canvas'); m.width=src.width; m.height=src.height;
+  const mx=m.getContext('2d');
+  mx.save();
+  mx.translate(cx,cy); mx.scale(rx, ry);
+  const grd=mx.createRadialGradient(0,0,0,0,0,1);
+  grd.addColorStop(0,'rgba(255,255,255,1)');
+  grd.addColorStop(0.80,'rgba(255,255,255,1)');
+  grd.addColorStop(0.93,'rgba(255,255,255,.6)');
+  grd.addColorStop(1,'rgba(255,255,255,0)');
+  mx.fillStyle=grd; mx.beginPath(); mx.arc(0,0,1,0,7); mx.fill();
+  mx.restore();
+  const head=document.createElement('canvas'); head.width=src.width; head.height=src.height;
+  const hx=head.getContext('2d'); hx.drawImage(src,0,0);
+  hx.globalCompositeOperation='destination-in'; hx.drawImage(m,0,0);
+  hx.globalCompositeOperation='source-over';
+  const body=document.createElement('canvas'); body.width=src.width; body.height=src.height;
+  const bx=body.getContext('2d'); bx.drawImage(src,0,0);
+  bx.globalCompositeOperation='destination-out'; bx.drawImage(m,0,0);
+  bx.globalCompositeOperation='source-over';
+  return {head, body, W:src.width, H:src.height};
+}
+
+function motionDrawSource(){ return (MOT.cut && MOT.cut.canvas) || MOT.img; }
+function applyGeo(g){
+  FACE.geo=g;
+  FACE.layers=buildFaceLayers(motionDrawSource(), g);
+  FACE.img=motionDrawSource();
+  FACE.state='ready';
+  const rot=!!(MOT.cut && MOT.cut.canvas);
+  const mouth=(g.mouthVisible!==false);
+  faceNote(mouth
+    ? (rot ? 'الوش اتقري: رمش، تمايل للراس، وبوق بيتحرك مع الكلام' : 'الوش اتقري: رمش وبوق بيتحرك، والكاميرا بتقرّب وبتتحرك')
+    : (rot ? 'الوش اتقري: رمش وتمايل للراس، والكاميرا بتقرّب وبتتحرك' : 'الوش اتقري: رمش، والكاميرا بتقرّب وبتتحرك'));
+  if(typeof draw==='function') draw(S.t);
+}
+
+async function facePrepFor(src, sample){
+  FACE.token++;
+  const my=FACE.token;
+  FACE.geo=null; FACE.patch=null; FACE.layers=null; FACE.img=null;
+  hidePick();
+  if(sample){
+    FACE.state='sample';
+    applyGeo(geoFromSample(src.width, src.height));
+    return;
+  }
+  faceNote('بتقرا ملامح الوش…');
+  const fl=await loadFaceModel();
+  if(my!==FACE.token) return;
+  let res=null, derr=null;
+  if(fl){ try{ res=fl.detect(src); }catch(e){ res=null; derr=String(e&&e.message||e).slice(0,200); } }
+  FACE.dbg={faces:res&&res.faceLandmarks?res.faceLandmarks.length:-1, err:derr, w:src.width, h:src.height};
+  if(my!==FACE.token) return;
+  if(res && res.faceLandmarks && res.faceLandmarks.length){
+    try{ applyGeo(buildFaceGeo(res.faceLandmarks[0], src.width, src.height)); return; }
+    catch(e){}
+  }
+  FACE.state='noface';
+  faceNote('مش لاقي الوش لوحده. حددي الراس بإيدك على الصورة وهيّ هتتحرك زيها زي غيرها');
+  showPick();
+}
+function faceNote(msg){ const el=$('#faceNote'); if(el) el.textContent=msg; }
+
+/* ---- manual head picker ---- */
+function showPick(){
+  const b=$('#facePickRow'); if(b) b.style.display='';
+  FACE.pick.on=true;
+  FACE.pick.x=0.5; FACE.pick.y=0.36; FACE.pick.r=0.19;
+  const sl=$('#faceSize'); if(sl) sl.value=19;
+  S.playing=false; setPlayIcon(false); S.t=0;
+  if(typeof draw==='function') draw(0);
+}
+function hidePick(){
+  FACE.pick.on=false;
+  const b=$('#facePickRow'); if(b) b.style.display='none';
+}
+function stageToImage(clientX, clientY){
+  const img=MOT.img; if(!img) return null;
+  const r=stage.getBoundingClientRect();
+  const sx=(clientX-r.left)*(stage.width/r.width);
+  const sy=(clientY-r.top)*(stage.height/r.height);
+  const W=stage.width, H=stage.height;
+  const k=Math.min(W*0.94/img.width, H*0.90/img.height);
+  const sw=img.width*k, sh=img.height*k;
+  return {x:(sx-(W-sw)/2)/k, y:(sy-(H-sh)/2)/k, w:img.width, h:img.height};
+}
+function wireFacePicker(){
+  const sl=$('#faceSize');
+  if(sl) sl.oninput=()=>{ FACE.pick.r=Math.max(0.05, (+sl.value)/100); if(!S.playing) draw(0); };
+  const done=$('#facePickDone');
+  if(done) done.onclick=()=>{
+    if(!MOT.img) return;
+    const R=FACE.pick.r*Math.min(MOT.img.width, MOT.img.height);
+    const g=geoFromCircle(FACE.pick.x*MOT.img.width, FACE.pick.y*MOT.img.height, R, MOT.img.width, MOT.img.height);
+    hidePick();
+    applyGeo(g);
+    startMotion();
+  };
+  let dragging=false;
+  const move=e=>{
+    if(!FACE.pick.on) return;
+    const p=stageToImage(e.clientX, e.clientY);
+    if(!p) return;
+    FACE.pick.x=clamp(p.x/p.w,0,1); FACE.pick.y=clamp(p.y/p.h,0,1);
+    if(!S.playing) draw(0);
+  };
+  stage.style.touchAction='none';
+  stage.addEventListener('pointerdown', e=>{ if(!FACE.pick.on) return; dragging=true; try{ stage.setPointerCapture(e.pointerId); }catch(err){} move(e); });
+  stage.addEventListener('pointermove', e=>{ if(dragging) move(e); });
+  stage.addEventListener('pointerup', ()=>{ dragging=false; });
+  stage.addEventListener('pointercancel', ()=>{ dragging=false; });
+}
+
+/* ---- talk plan: her line becomes a mouth envelope (silent, no audio needed) ---- */
+const AR_MARK={'َ':0.95,'ً':0.95,'ُ':0.62,'ٌ':0.62,'ِ':0.45,'ٍ':0.45,'ْ':0.0};
+function buildTalk(text, dur){
+  const t0=0.45, t1=Math.max(t0+1.0, (dur||8)-0.7);
+  const ch=Array.from(String(text||'').trim());
+  const raw=[]; let i=0;
+  while(i<ch.length){
+    const c=ch[i];
+    if(/\s/.test(c)){ raw.push({d:0.085,o:0}); i++; continue; }
+    if(/[،,.:؟?!؛…]/.test(c)){ raw.push({d:0.17,o:0}); i++; continue; }
+    if(/[٠-٩0-9]/.test(c)){ raw.push({d:0.15,o:0.34}); i++; continue; }
+    if(!/[\u0621-\u064A]/.test(c)){ i++; continue; }
+    let o=0.34, d=0.10, j=i+1;
+    if(ch[j]==='ّ'){ d*=1.45; j++; }
+    if(/[اويىآ]/.test(c)){ o=0.58; d=0.155; }
+    const nx=ch[j];
+    if(nx && AR_MARK[nx]!==undefined){ o=Math.max(o, AR_MARK[nx]); d+=0.02; j++; }
+    raw.push({d,o}); i=j;
+  }
+  if(!raw.length) return {segs:[], t0, t1};
+  const total=raw.reduce((s,r)=>s+r.d,0);
+  const k=(t1-t0)/total;
+  let acc=t0;
+  const segs=raw.map(r=>{ const s={s:acc, e:acc+r.d*k, o:r.o}; acc=s.e; return s; });
+  return {segs, t0, t1};
+}
+function talkAmt(t){
+  const plan=MOT.talk;
+  if(!plan || !plan.segs.length) return 0;
+  if(t<plan.t0 || t>plan.t1) return 0;
+  const segs=plan.segs;
+  let lo=0, hi=segs.length-1;
+  while(lo<=hi){
+    const mid=(lo+hi)>>1, s=segs[mid];
+    if(t<s.s) hi=mid-1; else if(t>s.e) lo=mid+1;
+    else{
+      const p=(t-s.s)/Math.max(0.001,(s.e-s.s));
+      return clamp(s.o*Math.pow(Math.sin(Math.PI*p),0.55)*1.5, 0, 1);
+    }
+  }
+  return 0;
+}
+function motionLineText(){
+  const el=$('#motionScript')||$('#motionLine');
+  const v=el?String(el.value||'').trim():'';
+  if(v) return v;
+  const first=(S.lines||[]).find(l=>String(l||'').trim());
+  if(first) return String(first).trim();
+  return 'أهلاً بيكم، أنا هنا عشان أقولكم حاجة مهمة';
+}
+function rebuildTalk(){
+  MOT.talk=buildTalk(motionLineText(), MOT.dur||8);
+}
+
+/* ---- eye blink + mouth, drawn inside the head's own transform ---- */
+function blinkPulse(t, at, dur){
+  const x=(t-at)/dur;
+  if(x<0||x>1) return 0;
+  return Math.sin(Math.PI*x);
+}
+function blinkAmt(t){
+  const p1=t%3.35;
+  let v=blinkPulse(p1,0,0.17);
+  const p2=t%9.4;
+  if(p2<0.5) v=Math.max(v, blinkPulse(p2,0.24,0.15));
+  return v;
+}
+function drawEyeLid(ctx, e, blink, g){
+  if(blink<=0.03) return;
+  const b=clamp(blink,0,1);
+  // the lid comes down from the top edge; at b=1 it sits on the lower lid and the eye is shut
+  const lid={x:e.top.x, y:e.top.y+(e.bottom.y-e.top.y)*b};
+  const m0={x:(e.outer.x+e.inner.x)/2, y:(e.outer.y+e.inner.y)/2};
+  const cTop={x:2*e.top.x-m0.x, y:2*e.top.y-m0.y};
+  const cLid={x:2*lid.x-m0.x, y:2*lid.y-m0.y};
+  ctx.beginPath();
+  ctx.moveTo(e.outer.x, e.outer.y);
+  ctx.quadraticCurveTo(cTop.x, cTop.y, e.inner.x, e.inner.y);
+  ctx.quadraticCurveTo(cLid.x, cLid.y, e.outer.x, e.outer.y);
+  ctx.closePath();
+  ctx.fillStyle=rgb(g.skin); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(e.outer.x, e.outer.y);
+  ctx.quadraticCurveTo(cLid.x, cLid.y, e.inner.x, e.inner.y);
+  ctx.strokeStyle='rgba(58,43,36,'+(0.30+0.5*b)+')';
+  ctx.lineWidth=Math.max(1.4, g.scale*0.026); ctx.lineCap='round'; ctx.stroke();
+}
+function drawMouth(ctx, g, open){
+  if(open<=0.05) return;
+  const m=g.mouth, k=clamp(open,0,1);
+  const grow=1+k*5.2;
+  // soften away the mouth that is already drawn in the picture
+  if(k>0.10){
+    const rx=m.w*1.45, ry=Math.max(m.h*2.4, m.w*0.34);
+    const grd=ctx.createRadialGradient(m.cx, m.cy, 0, m.cx, m.cy, Math.max(rx,ry));
+    grd.addColorStop(0, rgb(g.skin));
+    grd.addColorStop(0.62, rgb(g.skin));
+    grd.addColorStop(1, 'rgba('+g.skin.join(',')+',0)');
+    ctx.save();
+    ctx.translate(m.cx, m.cy); ctx.scale(1, ry/Math.max(rx,1)); ctx.translate(-m.cx, -m.cy);
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(m.cx, m.cy, rx, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(m.cx, m.cy);
+  ctx.scale(1, grow);
+  ctx.beginPath();
+  g.inner.forEach((p,i)=>{ const x=p.x-m.cx, y=p.y-m.cy; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.closePath();
+  ctx.fillStyle=rgb(g.mouthDark); ctx.fill();
+  if(k>0.16){
+    ctx.save(); ctx.clip();
+    ctx.globalAlpha=clamp((k-0.16)*2.2,0,0.95);
+    ctx.fillStyle=rgb(g.teeth);
+    ctx.fillRect(-m.w*1.4, -m.h*1.5, m.w*2.8, m.h*1.15);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ---- per-frame face layer, drawn inside the subject transform ---- */
+function drawFaceLayer(ctx, src, sw, sh, t){
+  const g=FACE.geo;
+  if(!g || !FACE.layers) return;
+  if(src.width!==g.W || src.height!==g.H) return;
+  const kx=sw/src.width, ky=sh/src.height;
+  const I=MOT.intensity||1;
+  const u=g.scale/100;
+  const talk=talkAmt(t);
+  const tilt=(Math.sin(t*0.62)*2.6 + Math.sin(t*0.23+1.1)*1.0)*I + talk*1.8;
+  const hbob=Math.sin(t*1.55+0.5)*1.6*u*I;
+  const blink=blinkAmt(t);
+
+  const rotateHead=!!(MOT.cut && MOT.cut.canvas);
+  ctx.save();
+  ctx.scale(kx,ky);
+  if(rotateHead){
+    ctx.translate(g.pivot.x, g.pivot.y+hbob);
+    ctx.rotate(tilt*Math.PI/180);
+    ctx.translate(-g.pivot.x, -(g.pivot.y+hbob));
+    ctx.drawImage(FACE.layers.head, 0, 0);
+  }
+  drawEyeLid(ctx, g.eR, blink, g);
+  drawEyeLid(ctx, g.eL, blink, g);
+  if(g.mouthVisible!==false) drawMouth(ctx, g, talk);
+  ctx.restore();
+}
+
+/* the head circle she drags, drawn on the frame while picking */
+function drawPickRing(ctx, src, sw, sh){
+  if(!FACE.pick.on) return;
+  const kx=sw/src.width, ky=sh/src.height;
+  const R=FACE.pick.r*Math.min(src.width, src.height);
+  ctx.save();
+  ctx.scale(kx,ky);
+  ctx.beginPath();
+  ctx.arc(FACE.pick.x*src.width, FACE.pick.y*src.height, R, 0, 7);
+  ctx.strokeStyle='rgba(215,255,62,.95)'; ctx.lineWidth=Math.max(3, src.width*0.006);
+  ctx.setLineDash([R*0.16, R*0.11]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(FACE.pick.x*src.width, FACE.pick.y*src.height, R*0.06, 0, 7);
+  ctx.fillStyle='rgba(215,255,62,.95)'; ctx.fill();
+  ctx.restore();
+}
+
+/* ============ character separation with a real model (MediaPipe selfie segmenter) ============ */
+/* Free, Apache-2.0, vendored into the page: no key, no server, runs on the phone. */
+const SEG = { seg:null, pending:null, failed:false };
+
+async function loadSegModel(){
+  if(SEG.seg) return SEG.seg;
+  if(SEG.pending) return SEG.pending;
+  SEG.pending=(async()=>{
+    const mod=await import('./vendor/mediapipe/vision_bundle.js');
+    const fileset=await mod.FilesetResolver.forVisionTasks('./vendor/mediapipe');
+    const make=(delegate)=>mod.ImageSegmenter.createFromOptions(fileset,{
+      baseOptions:{modelAssetPath:'./vendor/mediapipe/selfie_segmenter.tflite', delegate},
+      runningMode:'IMAGE', outputCategoryMask:true, outputConfidenceMasks:false
+    });
+    let seg=null;
+    try{ seg=await make('GPU'); }catch(e){ seg=null; }
+    if(!seg){ try{ seg=await make('CPU'); }catch(e){ seg=null; } }
+    if(!seg) throw new Error('segmenter did not start');
+    SEG.seg=seg; return seg;
+  })();
+  try{ return await SEG.pending; }
+  catch(e){ SEG.pending=null; SEG.failed=true; return null; }
+}
+
+/* returns {canvas, bbox, ratio} or null when the model is unavailable */
+async function segCutOut(src){
+  const seg=await loadSegModel();
+  if(!seg) return null;
+  let res;
+  try{ res=seg.segment(src); }catch(e){ return null; }
+  const cm=res.categoryMask;
+  if(!cm) return null;
+  const w=cm.width, h=cm.height;
+  const raw=cm.getAsUint8Array();
+  /* which class is the person? the one that owns the least of the frame border */
+  const tally={};
+  const bump=(v)=>{ tally[v]=(tally[v]||0)+1; };
+  for(let x=0;x<w;x++){ bump(raw[x]); bump(raw[(h-1)*w+x]); }
+  for(let y=0;y<h;y++){ bump(raw[y*w]); bump(raw[y*w+w-1]); }
+  const area={};
+  for(let i=0;i<w*h;i++){ area[raw[i]]=(area[raw[i]]||0)+1; }
+  let personVal=null, least=Infinity;
+  for(const k in area){
+    if(area[k] < w*h*0.02) continue;          // ignore speckle classes
+    const edge=tally[k]||0;
+    if(edge<least){ least=edge; personVal=+k; }
+  }
+  if(personVal===null) return null;
+  const mask=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++) mask[i] = (raw[i]===personVal) ? 1 : 0;
+
+  /* the person is the non-zero class; keep the largest blob so stray specks cannot ride along */
+  let x0=w, y0=h, x1=-1, y1=-1, fg=0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    if(!mask[y*w+x]) continue;
+    fg++;
+    if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+  }
+  const ratio=fg/(w*h);
+  SEG.dbg={tally, personVal, fg, ratio};
+  if(!fg || ratio<0.04 || ratio>0.96) return null;
+
+  const seen=new Uint8Array(w*h);
+  let best=0, bestSeed=-1;
+  for(let i=0;i<w*h;i++){
+    if(!mask[i]||seen[i]) continue;
+    let size=0; const q=[i]; seen[i]=1;
+    while(q.length){
+      const p=q.pop(); size++;
+      const x=p%w, y=(p/w)|0;
+      const nb=[x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1];
+      for(const c of nb){ if(c<0||seen[c]||!mask[c]) continue; seen[c]=1; q.push(c); }
+    }
+    if(size>best){ best=size; bestSeed=i; }
+  }
+  if(bestSeed<0) return null;
+  SEG.dbg.best=best; SEG.dbg.fg=fg;
+  const clean=new Uint8Array(w*h);
+  { const q=[bestSeed]; clean[bestSeed]=1;
+    while(q.length){
+      const p=q.pop(); const x=p%w, y=(p/w)|0;
+      const nb=[x>0?p-1:-1, x<w-1?p+1:-1, y>0?p-w:-1, y<h-1?p+w:-1];
+      for(const c of nb){ if(c<0||clean[c]||!mask[c]) continue; clean[c]=1; q.push(c); }
+    }
+  }
+
+  /* feather the edge so the character has no cut-paper outline */
+  const mc=document.createElement('canvas'); mc.width=w; mc.height=h;
+  const mx=mc.getContext('2d'); const md=mx.createImageData(w,h);
+  for(let i=0;i<w*h;i++){ const v=clean[i]?255:0; md.data[i*4]=v; md.data[i*4+1]=v; md.data[i*4+2]=v; md.data[i*4+3]=255; }
+  mx.putImageData(md,0,0);
+  const soft=document.createElement('canvas'); soft.width=w; soft.height=h;
+  const sx=soft.getContext('2d');
+  try{ sx.filter='blur(1.6px)'; }catch(e){}
+  sx.drawImage(mc,0,0);
+
+  const out=document.createElement('canvas'); out.width=src.width; out.height=src.height;
+  const ox=out.getContext('2d'); ox.drawImage(src,0,0);
+  const img=ox.getImageData(0,0,out.width,out.height);
+  const big=document.createElement('canvas'); big.width=out.width; big.height=out.height;
+  const bx=big.getContext('2d'); bx.drawImage(soft,0,0,out.width,out.height);
+  const bm=bx.getImageData(0,0,out.width,out.height).data;
+  for(let i=0;i<img.data.length;i+=4){ img.data[i+3]=bm[i]; }
+  ox.putImageData(img,0,0);
+
+  const rows=new Array(h).fill(0);
+  for(let y=0;y<h;y++){ let c=0; for(let x=0;x<w;x++) if(clean[y*w+x]) c++; rows[y]=c; }
+  const k=src.width/w;
+  return { canvas:out, ratio, rows, rowsH:h,
+           bbox:{x:x0*k, y:y0*k, w:(x1-x0)*k, h:(y1-y0)*k}, model:'selfie' };
+}
+
+/* when no face is found, the top of the person mask tells us where the head is */
+function headFromCut(cut){
+  const fallback=(b)=>({cx:b.x+b.w*0.5, cy:b.y+b.h*0.12, R:Math.max(24,b.h*0.09)});
+  if(!cut || !cut.bbox) return null;
+  const b=cut.bbox;
+  // a standing figure: the head is the top ~13% of the silhouette, about 15% wide
+  const headH=b.h*0.13;
+  const cy=b.y+headH*0.42;
+  const R=Math.max(20, headH*0.58);
+  if(cut.rows){
+    const rows=cut.rows, n=rows.length, k=b.h/(cut.rowsH||n);
+    const maxW=Math.max.apply(null, rows)||1;
+    let top=-1, shoulder=-1;
+    for(let y=0;y<n;y++){ if(rows[y]>=maxW*0.12){ top=y; break; } }
+    let bestJump=-1;
+    const lim=Math.min(n-3, (top<0?0:top)+Math.round(n*0.35));
+    for(let y=Math.max(2,(top<0?2:top)+2);y<lim;y++){
+      const jump=rows[y+2]-rows[y-2];
+      if(jump>bestJump){ bestJump=jump; shoulder=y; }
+    }
+    if(top>=0 && shoulder>top && bestJump>=maxW*0.06){
+      const rowCy=b.y+((top+shoulder)/2)*k;
+      if(Math.abs(rowCy-cy) < headH*0.9) return {cx:b.x+b.w*0.5, cy:rowCy, R};
+    }
+  }
+  return {cx:b.x+b.w*0.5, cy, R};
+}
 </script>
 </body>
 </html>
