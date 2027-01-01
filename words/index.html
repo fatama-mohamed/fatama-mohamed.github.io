@@ -493,6 +493,22 @@ const DEFAULTS = {
   seen: {}, session: null
 };
 
+/* لو كانت لعبت النسخة القديمة، ننقل نتيجتها عشان متضيعش */
+function migrateLegacy() {
+  try {
+    if (localStorage.getItem(KEY)) return;
+    const old = JSON.parse(localStorage.getItem("kalimat.v1") || "null");
+    if (!old) return;
+    const seed = Object.assign({}, DEFAULTS, {
+      score: old.score || 0,
+      bestScore: old.score || 0,
+      bestStreak: old.best || old.streak || 0,
+      seen: Object.assign({}, old.solved || {})
+    });
+    localStorage.setItem(KEY, JSON.stringify(seed));
+  } catch (e) {}
+}
+
 function loadState() {
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { raw = {}; }
@@ -503,6 +519,7 @@ function saveState() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
 }
 
+migrateLegacy();
 let S = loadState();
 let R = null; // current round
 
