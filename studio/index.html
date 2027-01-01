@@ -1225,7 +1225,7 @@ async function makeVideo(){
   const btn=$('#makeBtn'); if(btn.disabled) return;
   if(S.brief.trim()) runDirector();
   btn.disabled=true; btn.textContent='بيتصوّر…';
-  stopPlay(); keepAwake(true); S.t=0; invalidate(); draw(0);
+  stopPlay(); if(typeof hidePick==='function') hidePick(); keepAwake(true); S.t=0; invalidate(); draw(0);
   const {total}=timedScenes();
   $('#result').innerHTML=''; $('#sizeNote').textContent='';
   $('#progressWrap').style.display='block'; setProg(0); $('#progTxt').textContent='بيتصوّر… سيبيه في النور';
@@ -1583,7 +1583,7 @@ function prepMotion(canvasEl, sample){
   const k=Math.max(bw/canvasEl.width, bh/canvasEl.height)*1.25;
   const dw=canvasEl.width*k, dh=canvasEl.height*k;
   c.drawImage(canvasEl,(bw-dw)/2,(bh-dh)/2,dw,dh);
-  MOT.bg=b; MOT.ready=true;
+  MOT.bg=b; MOT.ready=true; MOT.shots=null;
   rebuildTalk();
   facePrepFor(canvasEl, !!sample);
   if(!sample){
@@ -1610,11 +1610,11 @@ function setMotionImageFromFile(file){
 
 /* ---- what the character is doing: her prompt picks the motion preset ---- */
 const PRESETS = {
-  talk:    {name:'بتتكلم',   sway:2.2, swayHz:0.85, bob:6,  bobHz:1.55, drift:0.012, driftHz:0.42, push:0.075, tilt:2.6, breath:1.8},
-  gesture: {name:'بتشرح بإيديها', sway:3.4, swayHz:1.05, bob:9,  bobHz:1.9,  drift:0.022, driftHz:0.50, push:0.095, tilt:3.6, breath:2.4},
-  walk:    {name:'ماشية',    sway:1.6, swayHz:1.6,  bob:15, bobHz:2.2,  drift:0.055, driftHz:0.22, push:0.060, tilt:1.6, breath:1.4},
-  turn:    {name:'بتلف',     sway:2.8, swayHz:0.55, bob:5,  bobHz:1.2,  drift:0.032, driftHz:0.28, push:0.050, tilt:5.2, breath:1.6},
-  nod:     {name:'بتوافق',   sway:1.2, swayHz:0.60, bob:13, bobHz:1.8,  drift:0.008, driftHz:0.35, push:0.050, tilt:2.2, breath:1.5}
+  talk:    {name:'بتتكلم',   sway:3.6, swayHz:0.85, bob:11, bobHz:1.55, drift:0.020, driftHz:0.42, push:0.110, tilt:4.2, breath:2.8},
+  gesture: {name:'بتشرح بإيديها', sway:5.4, swayHz:1.05, bob:15, bobHz:1.9,  drift:0.034, driftHz:0.50, push:0.140, tilt:5.6, breath:3.4},
+  walk:    {name:'ماشية',    sway:2.4, swayHz:1.6,  bob:22, bobHz:2.2,  drift:0.075, driftHz:0.22, push:0.090, tilt:2.6, breath:2.2},
+  turn:    {name:'بتلف',     sway:4.4, swayHz:0.55, bob:9,  bobHz:1.2,  drift:0.045, driftHz:0.28, push:0.080, tilt:8.0, breath:2.4},
+  nod:     {name:'بتوافق',   sway:2.0, swayHz:0.60, bob:20, bobHz:1.8,  drift:0.014, driftHz:0.35, push:0.080, tilt:3.6, breath:2.2}
 };
 function detectPreset(txt){
   const t=String(txt||'');
@@ -1633,6 +1633,38 @@ function setPerf(preset){
   if(el) el.textContent='الحركة: '+MOT.perf.name;
 }
 
+/* ---- shot list: one still becomes a sequence of framings ---- */
+function buildShots(){
+  const img=MOT.img;
+  if(!img) return null;
+  const W=stage.width, H=stage.height, D=MOT.dur||8;
+  const k=Math.min(W*0.94/img.width, H*0.90/img.height);
+  const b=(MOT.cut&&MOT.cut.bbox)?MOT.cut.bbox:{x:0,y:0,w:img.width,h:img.height};
+  const g=FACE.geo;
+  const face=g?{cx:g.head.cx, cy:g.head.cy, r:Math.max(g.head.rx,g.head.ry)}
+              :{cx:b.x+b.w*0.5, cy:b.y+b.h*0.115, r:b.h*0.10};
+  const zoomFor=(hpx, frac)=>clamp((frac*H)/Math.max(1,hpx*k), 1, 3.6);
+  const defs=[
+    {zoom:zoomFor(b.h,1.00), ix:b.x+b.w*0.5, iy:b.y+b.h*0.50, push:0.10, w:0.18, name:'wide'},
+    {zoom:zoomFor(b.h,1.42), ix:b.x+b.w*0.5, iy:b.y+b.h*0.40, push:0.13, w:0.20, name:'medium'},
+    {zoom:zoomFor(face.r*2.1,0.54), ix:face.cx, iy:face.cy-face.r*0.04, push:0.09, w:0.24, name:'face'},
+    {zoom:zoomFor(b.h,1.55), ix:b.x+b.w*0.5, iy:b.y+b.h*0.74, push:0.15, w:0.18, name:'hands'},
+    {zoom:zoomFor(b.h,1.30), ix:b.x+b.w*0.5, iy:b.y+b.h*0.44, push:0.11, w:0.20, name:'medium2'}
+  ];
+  let acc=0;
+  const shots=defs.map((d,i)=>{
+    const t0=acc, t1=acc+d.w*D; acc=t1;
+    return {t0, t1: (i===defs.length-1? D : t1), zoom:d.zoom, ix:d.ix, iy:d.iy, push:d.push, name:d.name};
+  });
+  return shots;
+}
+function shotAt(t){
+  const list=MOT.shots&&MOT.shots.length?MOT.shots:(MOT.shots=buildShots());
+  if(!list||!list.length) return null;
+  for(let i=0;i<list.length;i++){ if(t<list[i].t1) return list[i]; }
+  return list[list.length-1];
+}
+
 /* ---- the motion renderer ---- */
 function coverDraw(ctx,src,W,H,scale,dx,dy){
   const sw=src.width, sh=src.height;
@@ -1646,10 +1678,21 @@ function drawMotionFrame(t){
   ctx.fillStyle='#0A0A0A'; ctx.fillRect(0,0,W,H);
   if(!MOT.ready || !MOT.img) return;
   const D=MOT.dur||8;
-  const p=clamp(t/D,0,1);
   const I=MOT.intensity||1;
   const F=MOT.perf||PRESETS.talk;
-  const push=1+F.push*p*I;
+  const shot=shotAt(t);
+  const sp=shot?clamp((t-shot.t0)/Math.max(0.001,shot.t1-shot.t0),0,1):0;
+  const camZoom=shot?shot.zoom*(1+shot.push*sp*I):1;
+  const fitK=Math.min(W*0.94/MOT.img.width, H*0.90/MOT.img.height);
+  const fitW=MOT.img.width*fitK, fitH=MOT.img.height*fitK;
+  const fx=shot?((W-fitW)/2+shot.ix*fitK):W/2;
+  const fy=shot?((H-fitH)/2+shot.iy*fitK):H/2;
+
+  /* camera: the whole shot moves together */
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.scale(camZoom, camZoom);
+  ctx.translate(-fx, -fy);
 
   /* backdrop: blurred, drifting opposite the subject */
   const tone=MOT.tone||[18,22,26];
@@ -1671,6 +1714,11 @@ function drawMotionFrame(t){
     g.addColorStop(.55,'rgb('+tone.join(',')+')');
     g.addColorStop(1,'rgb('+deep.join(',')+')');
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if(MOT.bg){
+      ctx.globalAlpha=0.92;
+      coverDraw(ctx, MOT.bg, W, H, 1.10+0.02*Math.sin(t*0.22), Math.sin(t*0.20)*W*0.012, Math.cos(t*0.17)*H*0.010);
+      ctx.globalAlpha=1;
+    }
     // soft light pool behind the character
     const lp=ctx.createRadialGradient(W*0.5,H*0.42,10,W*0.5,H*0.5,W*0.46);
     lp.addColorStop(0,'rgba(255,255,255,.10)'); lp.addColorStop(1,'rgba(255,255,255,0)');
@@ -1696,12 +1744,13 @@ function drawMotionFrame(t){
   ctx.save();
   ctx.translate(W/2+drift, H*0.5+bob);
   ctx.rotate(sway*Math.PI/180);
-  ctx.scale(breath*push, breath*push);
+  ctx.scale(breath, breath);
   ctx.translate(-sw/2,-sh/2);
 
   const base=(FACE.geo && FACE.layers && FACE.layers.W===img.width && MOT.cut) ? FACE.layers.body : img;
   ctx.drawImage(base,0,0,sw,sh);
   try{ drawFaceLayer(ctx, img, sw, sh, t); drawPickRing(ctx, img, sw, sh); }catch(e){}
+  ctx.restore();
   ctx.restore();
 
   /* light sweep */
@@ -1995,6 +2044,7 @@ function applyGeo(g){
   FACE.geo=g;
   FACE.layers=buildFaceLayers(motionDrawSource(), g);
   FACE.img=motionDrawSource();
+  MOT.shots=null;
   FACE.state='ready';
   const rot=!!(MOT.cut && MOT.cut.canvas);
   const mouth=(g.mouthVisible!==false);
