@@ -166,6 +166,20 @@ details summary::-webkit-details-marker{display:none}
 body.mode-motion .motion-only{display:block}
 body.mode-motion .photos-only{display:none}
 body.mode-motion #emptyStage{display:none!important}
+
+/* montage */
+.mode-montage .montage-only{display:block}
+.mode-montage .photos-only,.mode-montage .motion-only{display:none}
+.montage-only{display:none}
+.mode-motion .montage-only{display:none}
+.tplcard{display:block;width:100%;text-align:right;background:#111;border:1px solid #232323;border-radius:16px;padding:12px 14px;margin-bottom:8px;color:#EDEAE3;font-family:inherit}
+.tplcard b{display:block;font-weight:900;font-size:16px;margin-bottom:3px}
+.tplcard span{display:block;font-size:12.5px;line-height:1.5;color:#9C9C97}
+.tplcard.on{border-color:#D7FF3E;background:#161A0B}
+.tplcard.on b{color:#D7FF3E}
+.mclip{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:9/16;background:#111}
+.mclip img{width:100%;height:100%;object-fit:cover;display:block}
+.mclip button{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:1}
 </style>
 </head>
 <body>
@@ -209,6 +223,29 @@ body.mode-motion #emptyStage{display:none!important}
     </div>
     <div class="note" id="perfNote">الحركة: بتتكلم</div>
     <div class="note" id="faceNote">بجهّز قراءة الوش… أول مرة بس</div>
+  </section>
+
+  <section class="card montage-only">
+    <div class="head"><div class="num">١</div><h2>اختاري الستايل</h2></div>
+    <p class="hint">كل ستايل بيقطع بطريقته: إيقاع القص، شكل الكلام على الشاشة، وترتيب اللقطات.</p>
+    <div class="tpls" id="montTpls"></div>
+  </section>
+
+  <section class="card montage-only">
+    <div class="head"><div class="num">٢</div><h2>كليبسك</h2></div>
+    <p class="hint">الفيديوهات اللي من تليفونك. الترتيب هنا هو ترتيب اللقطات، وكل ستايل بياخد منها اللي محتاجه.</p>
+    <div class="grid" id="montClips"></div>
+    <label class="addbtn"><span>+</span> زوّدي كليبس
+      <input id="montFiles" type="file" accept="video/*" multiple>
+    </label>
+    <div class="note" id="montDur">لسه مفيش كليبس</div>
+  </section>
+
+  <section class="card montage-only">
+    <div class="head"><div class="num">٣</div><h2>الكلام والسعر</h2></div>
+    <label class="field"><span>الكلام اللي على الشاشة</span><textarea id="montText" rows="3" placeholder="سطر لكل فكرة. ستايل الكلام المباشر بيقسمها كلمات، والباقي بيستخدم السطور"></textarea></label>
+    <label class="field"><span>السعر (للعقارات)</span><input id="montPrice" placeholder="مثال: ٢٬٤٠٠٬٠٠٠ جنيه" maxlength="26"></label>
+    <div class="note">الصوت مش داخل المونتاج في النسخة دي: الفيديو بيطلع ساكت، والصوت بيتحط في CapCut.</div>
   </section>
 
   <section class="card photos-only">
@@ -1223,7 +1260,7 @@ async function makeVideo(){
   const mime=pickMime();
   if(mime===null||mime===''){ toast('المتصفح مش بيسجل فيديو'); return; }
   const btn=$('#makeBtn'); if(btn.disabled) return;
-  if(S.brief.trim()) runDirector();
+  if(S.mode!=='montage' && S.brief.trim()) runDirector();
   btn.disabled=true; btn.textContent='بيتصوّر…';
   stopPlay(); if(typeof hidePick==='function') hidePick(); keepAwake(true); S.t=0; invalidate(); draw(0);
   const {total}=timedScenes();
@@ -1832,7 +1869,7 @@ function buildMotionUI(){
   const chips=$('#modeChips');
   if(chips){
     chips.innerHTML='';
-    [['photos','صور وكليبس'],['motion','حرّك صورة']].forEach(([m,n])=>{
+    [['photos','صور وكليبس'],['motion','حرّك صورة'],['montage','مونتاج']].forEach(([m,n])=>{
       const b=document.createElement('button');
       b.className='chip'; b.dataset.m=m; b.textContent=n;
       b.onclick=()=>setMode(m);
@@ -1884,6 +1921,7 @@ function buildMotionUI(){
 }
 function bootMotion(){
   buildMotionUI();
+  if(typeof bootMontage==='function') bootMontage();
   if(typeof wireFacePicker==='function') wireFacePicker();
   prepMotion(buildSampleCharacter(), true);
   S.mode='photos';
@@ -2436,6 +2474,335 @@ function headFromCut(cut){
     }
   }
   return {cx:b.x+b.w*0.5, cy, R};
+}
+
+/* ============ montage mode: her clips cut to a template's rhythm ============ */
+const MONT = {
+  template:'talk',
+  clips:[],          // {el, dur, w, h, name}
+  text:'',           // her words / lines
+  price:'',          // real estate price card
+  dur:0,
+  shots:[],
+  cur:-1,
+  ready:false
+};
+
+const MTEMPLATES = {
+  talk: {
+    name:'كلام مباشر',
+    hint:'وشّك هو العمود، كلمة بكلمة على الشاشة، ومشهد بي-رول كل ٨ ثواني.',
+    kind:'talk', brollEvery:8, faceCut:4.0, brollLen:2.2, caption:'word', intro:false
+  },
+  finish: {
+    name:'تشطيب وديكور',
+    hint:'قبل وبعد متجاورين، قطع كل ١.٧ ثانية، لقطات تفاصيل بينهم، وكابشن صغير.',
+    kind:'pair', cut:1.7, caption:'small'
+  },
+  estate: {
+    name:'عقارات',
+    hint:'كارت السعر على أول فريم، وبعدها أوضة في كل لقطة، ١.٨ ثانية.',
+    kind:'rooms', cut:1.8, caption:'rooms'
+  },
+  clinic: {
+    name:'عيادات',
+    hint:'تلات ضربات: قبل / أثناء / بعد، على الإيقاع، من غير كابشن.',
+    kind:'beats', beat:2.4, caption:'none'
+  }
+};
+
+/* ---- timeline: her clips laid onto the template's rhythm ---- */
+function buildMontageTimeline(){
+  const T=MTEMPLATES[MONT.template]||MTEMPLATES.talk;
+  const clips=MONT.clips.filter(c=>c&&c.dur>0.3);
+  if(!clips.length) return {shots:[], total:0};
+  const shots=[];
+  let t=0;
+  const add=(clip, inPoint, dur, kind)=>{
+    dur=Math.max(0.5, Math.min(dur, Math.max(0.5, clip.dur-0.05)));
+    shots.push({clip, in:Math.max(0, Math.min(inPoint, Math.max(0,clip.dur-dur-0.02))), t0:t, t1:t+dur, dur, kind});
+    t+=dur;
+  };
+  if(T.kind==='talk'){
+    const spine=clips[0];
+    const rest=clips.slice(1);
+    const maxLen=Math.min(spine.dur, 26);
+    let sp=0, since=0, bi=0;
+    while(sp<maxLen-0.4){
+      const seg=Math.min(T.faceCut, maxLen-sp);
+      add(spine, sp, seg, 'face');
+      sp+=seg; since+=seg;
+      if(rest.length && since>=T.brollEvery){
+        const b=rest[bi++%rest.length];
+        add(b, 0, Math.min(T.brollLen, b.dur*0.6), 'broll');
+        since=0;
+      }
+    }
+  }else if(T.kind==='pair'){
+    let i=0, guard=0;
+    while(guard++<24 && t<22){
+      const a=clips[i%clips.length], b=clips[(i+1)%clips.length];
+      add(a, 0, T.cut, 'before');
+      if(b) add(b, Math.min(0.6, b.dur*0.3), T.cut, 'after');
+      i+=2;
+      if(clips.length===1) break;
+    }
+  }else if(T.kind==='rooms'){
+    clips.forEach((c,i)=>{ if(t<24) add(c, 0, T.cut, 'room'+i); });
+  }else if(T.kind==='beats'){
+    const names=['before','mid','after'];
+    for(let i=0;i<3;i++){
+      const c=clips[Math.min(i,clips.length-1)];
+      if(!c) break;
+      add(c, Math.min(c.dur*0.3,1.2), T.beat, names[i]);
+    }
+  }
+  return {shots, total:t};
+}
+
+function rebuildMontage(){
+  const r=buildMontageTimeline();
+  MONT.shots=r.shots; MONT.dur=r.total;
+  MONT.cur=-1;
+  const el=$('#montDur');
+  if(el) el.textContent=MONT.dur? (MONT.dur.toFixed(1)+' ث · '+MONT.shots.length+' لقطة') : 'لسه مفيش كليبس';
+  MONT.ready=MONT.shots.length>0;
+}
+
+/* ---- captions: words spread across the cut, template by template ---- */
+function montageWords(){
+  const words=String(MONT.text||'').trim().split(/\s+/).filter(Boolean);
+  return words;
+}
+function drawMontageCaption(ctx,W,H,u,t){
+  const T=MTEMPLATES[MONT.template]||MTEMPLATES.talk;
+  if(T.caption==='none') return;
+  const words=montageWords();
+  if(T.caption==='word'){
+    if(!words.length) return;
+    const total=MONT.dur||1;
+    const idx=Math.min(words.length-1, Math.floor((t/total)*words.length));
+    const word=words[idx];
+    ctx.save();
+    ctx.direction='rtl'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    const fs=Math.round(H*0.052);
+    ctx.font='900 '+fs+'px Tajawal, sans-serif';
+    const y=H*0.72;
+    const w=Math.min(ctx.measureText(word).width, W*0.8);
+    ctx.fillStyle='rgba(10,10,10,.72)';
+    const padX=fs*0.38, bh=fs*1.4;
+    roundRect(ctx, W/2-w/2-padX, y-bh/2, w+padX*2, bh, fs*0.24);
+    ctx.fill();
+    ctx.fillStyle='#F4F1EA';
+    ctx.fillText(word, W/2, y+fs*0.02);
+    ctx.restore();
+    return;
+  }
+  if(T.caption==='small'){
+    const lines=String(MONT.text||'').trim().split(/\n+/).filter(Boolean);
+    if(!lines.length) return;
+    const idx=Math.min(lines.length-1, Math.floor((t/(MONT.dur||1))*lines.length));
+    ctx.save();
+    ctx.direction='rtl'; ctx.textAlign='right'; ctx.textBaseline='alphabetic';
+    const fs=Math.round(H*0.026);
+    ctx.font='700 '+fs+'px Tajawal, sans-serif';
+    ctx.fillStyle='rgba(244,241,234,.92)';
+    ctx.fillText(lines[idx].toLowerCase(), W-W*0.07, H*0.90);
+    ctx.restore();
+    return;
+  }
+  if(T.caption==='rooms'){
+    ctx.save();
+    ctx.direction='rtl'; ctx.textAlign='right'; ctx.textBaseline='top';
+    if(MONT.price){
+      const fs=Math.round(H*0.040);
+      ctx.font='900 '+fs+'px Tajawal, sans-serif';
+      const w=Math.min(ctx.measureText(MONT.price).width, W*0.62);
+      const right=W-W*0.06, top=H*0.055;
+      ctx.fillStyle='rgba(10,10,10,.80)';
+      roundRect(ctx, right-w-fs*0.7, top, w+fs*1.4, fs*1.62, fs*0.26); ctx.fill();
+      ctx.fillStyle=S.accent;
+      ctx.fillText(MONT.price, right-fs*0.35, top+fs*0.34);
+    }
+    ctx.restore();
+  }
+}
+function roundRect(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+/* ---- video drawing: cover-crop into the vertical frame ---- */
+function drawVideoCover(ctx, v, W, H, scale, dx, dy){
+  const vw=v.videoWidth||v.width||1, vh=v.videoHeight||v.height||1;
+  const k=Math.max(W/vw, H/vh)*(scale||1);
+  const dw=vw*k, dh=vh*k;
+  ctx.drawImage(v, (W-dw)/2+(dx||0), (H-dh)/2+(dy||0), dw, dh);
+}
+
+function activeShot(t){
+  const s=MONT.shots;
+  for(let i=0;i<s.length;i++){ if(t<s[i].t1) return i; }
+  return s.length-1;
+}
+
+function montageTickPlay(t){
+  const i=activeShot(t);
+  if(i<0) return;
+  if(i!==MONT.cur){
+    MONT.shots.forEach((sh,j)=>{ if(j!==i) try{ sh.clip.el.pause(); }catch(e){} });
+    const sh=MONT.shots[i];
+    MONT.cur=i;
+    try{
+      sh.clip.el.currentTime=sh.in;
+      const pr=sh.clip.el.play();
+      if(pr&&pr.catch) pr.catch(()=>{});
+    }catch(e){}
+  }
+}
+
+function drawMontageFrame(t){
+  const ctx=stage.getContext('2d');
+  const W=stage.width, H=stage.height, u=H/1920;
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
+  ctx.fillStyle='#0A0A0A'; ctx.fillRect(0,0,W,H);
+  if(!MONT.shots.length){ return; }
+  const i=Math.max(0, activeShot(t));
+  const sh=MONT.shots[i];
+  const p=clamp((t-sh.t0)/Math.max(0.001,sh.dur),0,1);
+  const T=MTEMPLATES[MONT.template]||MTEMPLATES.talk;
+  const v=sh.clip.el;
+
+  /* the cut itself: a short push inside every shot keeps it alive */
+  const push=1.035+0.045*p;
+  ctx.save();
+  drawVideoCover(ctx, v, W, H, push, Math.sin(t*0.7)*W*0.004, 0);
+  ctx.restore();
+
+  /* transition flash on the cut for the finishing template */
+  if(T.kind==='pair' && p<0.08){
+    ctx.fillStyle='rgba(244,241,234,'+(0.55*(1-p/0.08))+')';
+    ctx.fillRect(0,0,W,H);
+  }
+
+  /* price card holds on the first frame of the real-estate cut */
+  if(T.kind==='rooms' && MONT.price && t<0.9){
+    ctx.save();
+    ctx.fillStyle='rgba(10,10,10,.55)'; ctx.fillRect(0,0,W,H);
+    ctx.restore();
+  }
+
+  drawMontageCaption(ctx,W,H,u,t);
+
+  /* vignette so text sits on the picture */
+  const vg=ctx.createRadialGradient(W/2,H/2,H*0.30,W/2,H/2,H*0.80);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.38)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+
+/* ---- her clips ---- */
+function setMontageClips(files){
+  const list=Array.from(files||[]);
+  if(!list.length) return;
+  toast('بتحمّل الكليبس…');
+  Promise.all(list.map(f=>loadVideo(f).then(v=>v).catch(()=>null))).then(arr=>{
+    MONT.clips=arr.filter(Boolean);
+    rebuildMontage();
+    renderMontageList();
+    if(MONT.clips.length){ S.t=0; draw(0); updateTime(0); }
+    toast(MONT.clips.length+' كليب جاهز');
+  });
+}
+function renderMontageList(){
+  const box=$('#montClips'); if(!box) return;
+  box.innerHTML='';
+  MONT.clips.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='mclip';
+    const img=document.createElement('img'); img.src=c.thumb; img.alt='';
+    const b=document.createElement('button'); b.textContent='×';
+    b.onclick=()=>{ MONT.clips.splice(i,1); rebuildMontage(); renderMontageList(); draw(0); };
+    d.appendChild(img); d.appendChild(b);
+    box.appendChild(d);
+  });
+}
+function buildMontageUI(){
+  const tpls=$('#montTpls');
+  if(tpls){
+    tpls.innerHTML='';
+    Object.keys(MTEMPLATES).forEach(k=>{
+      const T=MTEMPLATES[k];
+      const b=document.createElement('button');
+      b.className='tplcard'+(k===MONT.template?' on':'');
+      b.innerHTML='<b>'+T.name+'</b><span>'+T.hint+'</span>';
+      b.onclick=()=>{
+        MONT.template=k;
+        $$('#montTpls .tplcard').forEach(x=>x.classList.remove('on'));
+        b.classList.add('on');
+        rebuildMontage(); S.t=0; MONT.cur=-1; draw(0); updateTime(0);
+      };
+      tpls.appendChild(b);
+    });
+  }
+  const fi=$('#montFiles');
+  if(fi) fi.addEventListener('change', e=>{ setMontageClips(e.target.files); e.target.value=''; });
+  const tx=$('#montText');
+  if(tx) tx.addEventListener('input', ()=>{ MONT.text=tx.value; if(!S.playing) draw(S.t); });
+  const pr=$('#montPrice');
+  if(pr) pr.addEventListener('input', ()=>{ MONT.price=pr.value.trim(); if(!S.playing) draw(S.t); });
+}
+
+/* ---- mode plumbing ---- */
+const _setModeM = setMode;
+setMode = function(mode){
+  if(mode==='montage'){
+    S.mode='montage';
+    document.body.classList.toggle('mode-motion', false);
+    document.body.classList.toggle('mode-montage', true);
+    document.body.classList.toggle('mode-photos', false);
+    $$('#modeChips .chip').forEach(b=>b.classList.toggle('on', b.dataset.m===mode));
+    rebuildMontage();
+    stopPlay();
+    S.t=0; S.playing=true; lastTs=0; setPlayIcon(true);
+    cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(tick);
+    return;
+  }
+  document.body.classList.toggle('mode-montage', false);
+  MONT.clips.forEach(c=>{ try{ c.el.pause(); }catch(e){} });
+  _setModeM(mode);
+};
+const _drawM = draw;
+draw = function(t){
+  if(S.mode==='montage'){ drawMontageFrame(t); return; }
+  _drawM(t);
+};
+const _tickM = tick;
+tick = function(ts){
+  if(S.mode!=='montage') return _tickM(ts);
+  if(!S.playing) return;
+  const dt=lastTs? (ts-lastTs)/1000 : 0.016; lastTs=ts;
+  S.t+=Math.min(dt,0.1);
+  if(S.t>=MONT.dur) S.t=0;
+  montageTickPlay(S.t);
+  drawMontageFrame(S.t); updateTime(S.t);
+  rafId=requestAnimationFrame(tick);
+};
+const _hasContentM = hasContent;
+hasContent = function(){ return S.mode==='montage' ? MONT.ready : _hasContentM(); };
+const _timedM = timedScenes;
+timedScenes = function(){
+  if(S.mode==='montage') return {arr:[], total:MONT.dur};
+  return _timedM();
+};
+
+function bootMontage(){
+  buildMontageUI();
+  rebuildMontage();
 }
 </script>
 </body>
